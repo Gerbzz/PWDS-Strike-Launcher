@@ -86,38 +86,29 @@ fn desaturate(pixels: &mut [u8]) {
     }
 }
 
-/// The ArtCraft wordmark, as supplied: dark ink for light backgrounds, white for dark ones.
-/// An ArtCraft trademark, not covered by the MIT/Apache license (`docs/brand/LICENSE-brand.txt`).
-pub fn artcraft_logo(dark_background: bool) -> ImageSource<'static> {
-    if dark_background {
-        egui::include_image!("../../../docs/brand/artcraft-logo-white.svg")
-    } else {
-        egui::include_image!("../../../docs/brand/artcraft-logo.svg")
-    }
+/// The PWDS publisher mark (`assets/branding/PWDS-logo.png`).
+pub fn artcraft_logo(_dark_background: bool) -> ImageSource<'static> {
+    egui::include_image!("../../../assets/branding/PWDS-logo.png")
 }
 
-/// A part of the ArtCraft logo in white, for tinting (`assets/logo-parts/README.md`).
+/// A part of the launcher logo (`brand.rs` paints the PWDS emblem and Strike wordmark).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LogoPart {
-    /// The "A" alone, in the mark's square view box.
+    /// The standalone square mark.
     A,
-    /// The wordmark's "A", in the wordmark's view box.
+    /// The wordmark's mark.
     WordmarkA,
-    /// The wordmark's letters, in the wordmark's view box.
+    /// The wordmark's letters.
     WordmarkLetters,
 }
 
-/// The picture of `part`. ArtCraft trademarks, like [`artcraft_logo`].
-pub fn logo_part(part: LogoPart) -> ImageSource<'static> {
-    match part {
-        LogoPart::A => egui::include_image!("../../../assets/logo-parts/a.svg"),
-        LogoPart::WordmarkA => egui::include_image!("../../../assets/logo-parts/wordmark-a.svg"),
-        LogoPart::WordmarkLetters => egui::include_image!("../../../assets/logo-parts/wordmark-letters.svg"),
-    }
+/// Returns the official PWDS publisher mark.
+pub fn logo_part(_part: LogoPart) -> ImageSource<'static> {
+    egui::include_image!("../../../assets/branding/PWDS-logo.png")
 }
 
-/// The ArtCraft wordmark's width / height (its SVG view box: 1038.05 × 108).
-pub const ARTCRAFT_LOGO_ASPECT: f32 = 1038.05 / 108.0;
+/// The PWDS Strike header wordmark aspect ratio (width / height).
+pub const ARTCRAFT_LOGO_ASPECT: f32 = 9.4;
 
 /// A social service's logo (Simple Icons, white, for tinting), by its name in `catalog::SOCIAL`.
 pub fn social(service: &str) -> Option<ImageSource<'static>> {
@@ -190,46 +181,22 @@ pub(crate) fn platform(name: &str) -> Option<ImageSource<'static>> {
     })
 }
 
-/// The ArtCraft "A" mark in blue, as supplied: the launcher's app icon and getartcraft.com's favicon.
+/// The PWDS publisher mark (`assets/branding/PWDS-logo.png`).
 pub fn artcraft_mark() -> ImageSource<'static> {
-    egui::include_image!("../../../docs/brand/artcraft-mark.svg")
+    egui::include_image!("../../../assets/branding/PWDS-logo.png")
 }
 
 fn nightly_icon_revision(id: &str) -> &'static str {
     artcraft_launcher_core::hosted_catalog::metadata(id).and_then(|m| m.nightly_icon_sha256.as_deref()).unwrap_or("bundled")
 }
 
-/// Deep-background nightly artwork: prefers the signed hosted catalog's nightly icon from
-/// `getartcraft.com/launcher-nightly-icons/` (or the verified build-time copy), falling back to
-/// static bundled artwork for offline snapshots and the launcher's own icon.
-/// Community or future unknown brands retain their supplied artwork, never a runtime tint.
+/// Deep-background nightly artwork for PWDS Strike Suite apps, embedded at build time.
 fn nightly_app(id: &str) -> Option<ImageSource<'static>> {
     if let Some(png) = artcraft_launcher_core::catalog::nightly_icon_png(id) {
         let revision = nightly_icon_revision(id);
         return Some(ImageSource::Bytes { uri: format!("bytes://nightly-icons/{id}/{revision}.png").into(), bytes: png.into() });
     }
-    Some(match id {
-        "photocraft" => egui::include_image!("../../../assets/nightly-icons/photocraft.png"),
-        "vectorcraft" => egui::include_image!("../../../assets/nightly-icons/vectorcraft.png"),
-        "filmcraft" => egui::include_image!("../../../assets/nightly-icons/filmcraft.png"),
-        "lightcraft" => egui::include_image!("../../../assets/nightly-icons/lightcraft.png"),
-        "pdfcraft" => egui::include_image!("../../../assets/nightly-icons/pdfcraft.png"),
-        "effectcraft" => egui::include_image!("../../../assets/nightly-icons/effectcraft.png"),
-        "anicraft" => egui::include_image!("../../../assets/nightly-icons/anicraft.png"),
-        "designcraft" => egui::include_image!("../../../assets/nightly-icons/designcraft.png"),
-        "figcraft" => egui::include_image!("../../../assets/nightly-icons/figcraft.png"),
-        "soundcraft" => egui::include_image!("../../../assets/nightly-icons/soundcraft.png"),
-        "wordcraft" => egui::include_image!("../../../assets/nightly-icons/wordcraft.png"),
-        "deckcraft" => egui::include_image!("../../../assets/nightly-icons/deckcraft.png"),
-        "cadcraft" => egui::include_image!("../../../assets/nightly-icons/cadcraft.png"),
-        "gridcraft" => egui::include_image!("../../../assets/nightly-icons/gridcraft.png"),
-        "texturecraft" => egui::include_image!("../../../assets/nightly-icons/texturecraft.png"),
-        "materialcraft" => egui::include_image!("../../../assets/nightly-icons/materialcraft.png"),
-        "stencilcraft" => egui::include_image!("../../../assets/nightly-icons/stencilcraft.png"),
-        "craft-anything" => egui::include_image!("../../../assets/nightly-icons/craft-anything.png"),
-        artcraft_launcher_core::catalog::LAUNCHER_ID => egui::include_image!("../../../assets/nightly-icons/artcraft-launcher.png"),
-        _ => return app(id),
-    })
+    app(id)
 }
 
 /// Nightly-only artwork; the explicit translated Developer Build tag stays beside the title.

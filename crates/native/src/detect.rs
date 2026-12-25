@@ -134,10 +134,9 @@ pub(crate) fn appimage_version(name: &str, stems: &[&str]) -> Option<Option<Stri
     (parsed.kind == artcraft_launcher_core::PackageKind::AppImage && parsed.token.starts_with("linux-")).then_some(Some(parsed.version))
 }
 
-/// Who our Windows Installer packages name as their publisher. A community app's names its own
-/// ([`CraftApp::msi_publisher`]).
+/// Who PWDS Windows Installer packages name as their publisher.
 #[cfg_attr(not(windows), allow(dead_code))]
-const PUBLISHER: &str = "Learning Machines LLC";
+const PUBLISHER: &str = "PWDS";
 
 /// Whether an uninstall entry's `DisplayName` and `Publisher` are `app`'s, under any name its
 /// installers have registered.
@@ -157,14 +156,13 @@ fn exe_candidates(app: &CraftApp, location: Option<&Path>, program_files: &[Path
     dirs.flat_map(|d| app.stems().map(move |s| d.join(format!("{s}.exe")))).collect()
 }
 
-/// The folder under `ArtCraft` that the MSI installs to when it is not the display name: the launcher
-/// installs to `ArtCraft\Launcher`, the apps to `ArtCraft\<App>`.
+/// The folder under `PWDS` that the MSI installs to when it is not the display name.
 #[cfg_attr(not(windows), allow(dead_code))]
 fn suite_folders(app: &CraftApp, roots: &[PathBuf]) -> Vec<PathBuf> {
     if app.id != artcraft_launcher_core::catalog::LAUNCHER_ID {
         return Vec::new();
     }
-    roots.iter().map(|root| root.join("ArtCraft").join("Launcher")).collect()
+    roots.iter().map(|root| root.join("PWDS").join("StrikeLauncher")).collect()
 }
 
 /// The registry keys an MSI records its install folder in (value `InstallDir`). The launcher's package
@@ -456,7 +454,7 @@ pub mod windows {
     /// disk.
     fn candidates_in_roots(app: &CraftApp, roots: &[PathBuf]) -> Vec<PathBuf> {
         let mut out: Vec<PathBuf> = suite_folders(app, roots).iter().flat_map(|dir| exe_candidates(app, Some(dir), &[])).collect();
-        let mut dirs: Vec<PathBuf> = roots.iter().map(|root| root.join("ArtCraft")).collect();
+        let mut dirs: Vec<PathBuf> = roots.iter().map(|root| root.join("PWDS")).collect();
         dirs.extend(roots.iter().cloned());
         out.extend(exe_candidates(app, None, &dirs));
         out
@@ -512,18 +510,70 @@ pub mod windows {
         matching.or_else(|| candidates.first()).cloned()
     }
 
-    pub fn detect(app: &CraftApp) -> Option<Installed> {
-        let m = msi_installs(app).into_iter().next()?;
-        let location = m.exe.or_else(|| exe_in_any_scope(app, m.version.as_ref())).map_or_else(|| app.name.to_string(), |p| location_text(&p));
+    /// Discovers locally staged PWDS Strike binaries beside the launcher suite folder
+    /// (e.g. `<suite_root>\<AppName>\<AppName>.exe` or `<suite_root>\<AppName>.exe`),
+    /// under `%APPDATA%\PWDS-Strike-Launcher\apps\<id>\`, or under `%LOCALAPPDATA%\Programs\PWDS\<AppName>\`.
+    /// Reads an optional `build-manifest.json` (`version` field) or PE `ProductVersion` when present.
+    fn detect_staged_strike_app(app: &CraftApp) -> Option<Installed> {
+        let mut roots: Vec<PathBuf> = Vec::new();
+        if let Ok(exe) = std::env::current_exe()
+            && let Some(launcher_dir) = exe.parent()
+            && let Some(suite_root) = launcher_dir.parent()
+        {
+            roots.push(suite_root.to_path_buf());
+        }
+        if let Ok(paths) = crate::paths::Paths::new() {
+            roots.push(paths.apps());
+        }
+        if let Some(local) = std::env::var_os("LOCALAPPDATA") {
+            roots.push(PathBuf::from(local).join("Programs").join("PWDS"));
+        }
+        let mut candidates: Vec<PathBuf> = Vec::new();
+        for root in &roots {
+            for folder_name in app.names().chain(app.stems()) {
+                let dir = root.join(folder_name);
+                for exe_stem in app.names().chain(app.stems()) {
+                    candidates.push(dir.join(format!("{exe_stem}.exe")));
+                }
+            }
+            for exe_stem in app.names().chain(app.stems()) {
+                candidates.push(root.join(format!("{exe_stem}.exe")));
+            }
+        }
+        let exe = candidates.into_iter().find(|p| p.is_file())?;
+        let manifest_version = exe
+            .parent()
+            .map(|dir| dir.join("build-manifest.json"))
+            .filter(|p| p.is_file())
+            .and_then(|p| std::fs::read_to_string(p).ok())
+            .and_then(|text| serde_json::from_str::<serde_json::Value>(&text).ok())
+            .and_then(|json| json.get("version").and_then(serde_json::Value::as_str).and_then(version::parse));
+        let ver = executable_version(&exe).or(manifest_version);
         Some(Installed {
-            version: m.version,
-            source: InstallSource::Msi,
-            location,
-            package: Some(m.product_code),
+            version: ver,
+            source: InstallSource::Launcher,
+            location: location_text(&exe),
+            package: None,
             externally_managed: false,
             origin: None,
             installation: None,
         })
+    }
+
+    pub fn detect(app: &CraftApp) -> Option<Installed> {
+        if let Some(m) = msi_installs(app).into_iter().next() {
+            let location = m.exe.or_else(|| exe_in_any_scope(app, m.version.as_ref())).map_or_else(|| app.name.to_string(), |p| location_text(&p));
+            return Some(Installed {
+                version: m.version,
+                source: InstallSource::Msi,
+                location,
+                package: Some(m.product_code),
+                externally_managed: false,
+                origin: None,
+                installation: None,
+            });
+        }
+        detect_staged_strike_app(app)
     }
 }
 

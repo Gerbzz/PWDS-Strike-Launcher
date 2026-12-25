@@ -3275,7 +3275,10 @@ fn check_plan(http: &Http, mirror: Option<&String>, pre: bool, paths: &Paths, sh
         // A local mirror answers for everything: GitHub is never asked.
         (local_feed(http, base), Fallback { trust_feed: true, github_every: GITHUB_FALLBACK_EVERY })
     } else {
-        remote_plan(pre, feed_and_fallback(http, paths, shared))
+        // PWDS Strike Launcher checks GitHub releases for `Gerbzz/*Strike` directly
+        // and never contacts upstream `getartcraft.com`.
+        let _ = (pre, paths, shared);
+        (None, Fallback { trust_feed: false, github_every: EARLY_GITHUB_EVERY })
     }
 }
 
@@ -3371,25 +3374,8 @@ fn check_app(
     publish_latest(app, latest, from, shared, platform);
 }
 
-/// Offers the launcher's own update when its answer is a newer release than the running one,
-/// keeping `repo`, the repo it was read from, for the download's link check.
-fn launcher_update(paths: &Paths, latest: Option<LatestRelease>, repo: &str, shared: &Arc<Shared>) {
-    let Some(LatestRelease::Found(r)) = latest else {
-        return;
-    };
-    let (Some(newest), Some(current)) = (r.version.as_ref(), crate::self_update::current_version()) else {
-        return;
-    };
-    if version::is_newer(newest, &current) && !crate::self_update::just_updated_to(paths, &r) {
-        shared.self_install.get_or_init(crate::self_update::current);
-        // An inconclusive Rosetta probe leaves eligibility open for the next update check.
-        if !cfg!(all(target_os = "macos", target_arch = "x86_64")) || craft_update::Platform::current().is_some() {
-            shared.self_updating.get_or_init(crate::self_update::is_self_updating);
-        }
-        *shared.launcher_release.lock().unwrap_or_else(PoisonError::into_inner) = Some((r.clone(), repo.to_string()));
-        shared.emit(Event::LauncherUpdate(r));
-    }
-}
+/// Upstream self-update checks are disabled in PWDS Strike Launcher.
+fn launcher_update(_paths: &Paths, _latest: Option<LatestRelease>, _repo: &str, _shared: &Arc<Shared>) {}
 
 /// The weakest source that answered this check; it sets the wording of the "checked with" line.
 fn source_used_of(sources: &[Source]) -> Source {

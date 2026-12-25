@@ -8,13 +8,18 @@
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
-/// Where the settings file is. In portable mode it is inside `ArtCraftLauncherData`, so a suite
-/// carried on a stick keeps its settings when it is plugged into another computer. Without
-/// `portable.txt` it is eframe's own folder, which is in the user's profile and cannot travel.
+/// Where the settings file is. In portable mode it is inside `PWDSStrikeLauncherData`.
+/// Otherwise on Windows it lives in `%APPDATA%\PWDS-Strike-Launcher\app.ron` alongside the
+/// launcher's data folder, and elsewhere in eframe's storage folder.
 pub fn path(app_id: &str) -> Option<PathBuf> {
-    artcraft_launcher_native::paths::portable_root()
-        .map(|root| portable_settings(&root))
-        .or_else(|| eframe::storage_dir(app_id).map(|dir| dir.join("app.ron")))
+    if let Some(root) = artcraft_launcher_native::paths::portable_root() {
+        return Some(portable_settings(&root));
+    }
+    #[cfg(windows)]
+    if let Ok(paths) = artcraft_launcher_native::paths::Paths::new() {
+        return Some(paths.data.join("app.ron"));
+    }
+    eframe::storage_dir(app_id).map(|dir| dir.join("app.ron"))
 }
 
 /// The settings file inside a portable suite: the same `data` folder `Paths` already uses.

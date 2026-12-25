@@ -65,9 +65,9 @@ impl CraftApp {
         self.kind == AppKind::Official && self.id != LAUNCHER_ID
     }
 
-    /// `ai.storyteller.<id>`: macOS bundle id, Flatpak id and Linux desktop-file id.
+    /// `com.pwds.<id>`: macOS bundle id, Flatpak id and Linux desktop-file id.
     pub fn bundle_id(&self) -> String {
-        self.bundle.map_or_else(|| format!("ai.storyteller.{}", self.id), str::to_string)
+        self.bundle.map_or_else(|| format!("com.pwds.{}", self.id), str::to_string)
     }
 
     pub fn releases_url(&self) -> String {
@@ -78,9 +78,9 @@ impl CraftApp {
         format!("https://github.com/{}", self.repo)
     }
 
-    /// The app's website: its page on getartcraft.com, or a community app's own site.
+    /// The app's website: its custom site or GitHub repository page.
     pub fn website(&self) -> String {
-        self.site.map_or_else(|| format!("https://getartcraft.com/apps/{}", self.id), str::to_string)
+        self.site.map_or_else(|| format!("https://github.com/{}", self.repo), str::to_string)
     }
 
     /// Whether the launcher installs this app from a `kind` package.
@@ -149,58 +149,48 @@ const fn app(
         former_names: &[],
         mac_bundle_name: None,
         kind: AppKind::Official,
-        publisher: "ArtCraft",
-        msi_publisher: None,
+        publisher: "PWDS",
+        msi_publisher: Some("PWDS"),
         bundle: None,
         former_bundles: &[],
         site: None,
-        mac_team: Some(ARTCRAFT_TEAM_ID),
+        mac_team: None,
     }
 }
 
 // The bundled suite, in website display order, then the approved community apps.
 include!(concat!(env!("OUT_DIR"), "/catalog.rs"));
 
-/// The Apple Developer team that signs every official Craft App and ArtCraft Launcher (Learning
-/// Machines LLC): the macOS side of the Windows publisher check.
+/// Retained for compatibility with upstream macOS verification helpers.
 pub const ARTCRAFT_TEAM_ID: &str = "DJ6XS33FX8";
 
-/// ArtCraft's website.
-pub const WEBSITE_URL: &str = "https://getartcraft.com";
-/// The GitHub account every official Craft App's repository lives under. The release feed can
-/// only move an app within it; a community app installs from its own repo, pinned in [`SUITE`].
-pub const GITHUB_OWNER: &str = "storytold";
-/// ArtCraft on GitHub: every Craft App's source.
-pub const GITHUB_URL: &str = "https://github.com/storytold";
-/// ArtCraft's social accounts: (service, URL). Shown as small icons, less prominent than Discord.
-pub const SOCIAL: [(&str, &str); 5] = [
-    ("X", "https://x.com/get_artcraft"),
-    ("Instagram", "https://www.instagram.com/officialartcraftstudios"),
-    ("LinkedIn", "https://www.linkedin.com/company/artcraft-ai"),
-    ("YouTube", "https://www.youtube.com/@OfficialArtcraftStudios"),
-    ("TikTok", "https://www.tiktok.com/@artcraft.studios"),
-];
+/// PWDS Strike Suite homepage.
+pub const WEBSITE_URL: &str = "https://github.com/Gerbzz/PWDS-Strike-Launcher";
+/// The GitHub account every official PWDS Strike app repository lives under.
+pub const GITHUB_OWNER: &str = "Gerbzz";
+/// PWDS Strike Suite on GitHub.
+pub const GITHUB_URL: &str = "https://github.com/Gerbzz";
+/// Social links (none configured for PWDS Strike Launcher).
+pub const SOCIAL: [(&str, &str); 0] = [];
 
-/// The ArtCraft community on Discord.
-pub const DISCORD_URL: &str = "https://discord.gg/artcraft";
-/// Deep link into the Discord application for the ArtCraft server invite.
-pub const DISCORD_APP_URL: &str = "discord://-/invite/artcraft";
+/// Community link fallback (points to the PWDS Strike Launcher repository).
+pub const DISCORD_URL: &str = "https://github.com/Gerbzz/PWDS-Strike-Launcher";
+/// Deep link placeholder (disabled for PWDS Strike Launcher).
+pub const DISCORD_APP_URL: &str = "https://github.com/Gerbzz/PWDS-Strike-Launcher";
 
-/// ArtCraft Launcher itself, described like a Craft App so it can update itself with the same
-/// machinery (asset names `artcraft-launcher-<ver>-…`, bundle id `ai.storyteller.artcraft-launcher`,
-/// `ArtCraft Launcher.app`). Not part of [`SUITE`].
+/// PWDS Strike Launcher itself. Not part of [`SUITE`].
 pub const LAUNCHER: CraftApp = app(
-    "artcraft-launcher",
-    "ArtCraft Launcher",
-    "Installs and updates the Craft App Suite",
-    [[0x0b, 0x0b, 0x0c], [0x0b, 0x0b, 0x0c], [0xf2, 0xf1, 0xee]],
-    "storytold/craft-launcher",
+    "pwds-strike-launcher",
+    "PWDS Strike Launcher",
+    "Installs, updates, and launches the PWDS Strike Suite",
+    [[0xf9, 0x73, 0x16], [0xc2, 0x41, 0x0c], [0xfd, 0xba, 0x74]],
+    "Gerbzz/PWDS-Strike-Launcher",
 );
 
-/// The launcher's own repo, checked so it can say when a newer launcher is out.
-pub const LAUNCHER_REPO: &str = "storytold/craft-launcher";
+/// The launcher's own repository.
+pub const LAUNCHER_REPO: &str = "Gerbzz/PWDS-Strike-Launcher";
 /// The launcher's own asset stem.
-pub const LAUNCHER_ID: &str = "artcraft-launcher";
+pub const LAUNCHER_ID: &str = "pwds-strike-launcher";
 
 include!(concat!(env!("OUT_DIR"), "/app_icons.rs"));
 

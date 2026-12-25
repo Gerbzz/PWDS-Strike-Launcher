@@ -37,7 +37,7 @@ use artcraft_launcher_ui_egui::theme::Tokens;
 use artcraft_launcher_ui_egui::{Host, LauncherUi, Settings, TitleBar};
 use eframe::wgpu::rwh::{HasDisplayHandle, RawDisplayHandle};
 
-const APP_ID: &str = "ai.storyteller.artcraft-launcher";
+const APP_ID: &str = "PWDS-Strike-Launcher";
 const SETTINGS_KEY: &str = "settings";
 const DEFAULT_WINDOW_SIZE: [f32; 2] = [1280.0, 820.0];
 const MIN_WINDOW_SIZE: [f32; 2] = [720.0, 500.0];
@@ -57,7 +57,7 @@ fn main() -> ExitCode {
         return match result {
             Ok(()) => ExitCode::SUCCESS,
             Err(message) => {
-                eprintln!("ArtCraft Launcher: {message}");
+                eprintln!("PWDS Strike Launcher: {message}");
                 ExitCode::FAILURE
             }
         };
@@ -83,7 +83,7 @@ fn main() -> ExitCode {
         })
         .collect();
     if args.iter().any(|a| a == "--version" || a == "-V") {
-        println!("artcraft-launcher {}", env!("CARGO_PKG_VERSION"));
+        println!("pwds-strike-launcher {}", env!("CARGO_PKG_VERSION"));
         return ExitCode::SUCCESS;
     }
     // An elevated copy running one batch of MSI installs ("update all" behind one permission
@@ -126,7 +126,7 @@ fn main() -> ExitCode {
             use std::io::Write;
             let _ = writeln!(
                 std::io::stderr(),
-                "ArtCraft Launcher: another launcher already holds this account's instance port and was asked to show its window; exiting."
+                "PWDS Strike Launcher: another launcher already holds this account's instance port and was asked to show its window; exiting."
             );
             return ExitCode::SUCCESS;
         }
@@ -139,7 +139,7 @@ fn main() -> ExitCode {
     if let Some(logs) = logs {
         match artcraft_launcher_native::paths::Paths::new() {
             Ok(paths) => match logs.attach_dir(&paths.logs()) {
-                Ok(path) => log::info!("ArtCraft Launcher {}, log file {}", env!("CARGO_PKG_VERSION"), path.display()),
+                Ok(path) => log::info!("PWDS Strike Launcher {}, log file {}", env!("CARGO_PKG_VERSION"), path.display()),
                 Err(e) => {
                     logs.no_file();
                     log::warn!("no log file: {e}");
@@ -199,7 +199,7 @@ fn main() -> ExitCode {
             let result = {
                 let (waker, launcher) = (waker.clone(), &mut launcher);
                 eframe::run_native(
-                    "ArtCraft Launcher",
+                    "PWDS Strike Launcher",
                     native_options(hidden, attempt),
                     Box::new(move |cc| {
                         launcher.open(cc, &waker)?;
@@ -258,10 +258,9 @@ fn main() -> ExitCode {
 /// in charge, and wgpu limits are clamped to the adapter so a short adapter cannot fail device
 /// creation.
 fn native_options(hidden: bool, attempt: RendererAttempt) -> eframe::NativeOptions {
-    let icon =
-        eframe::icon_data::from_png_bytes(include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/ai.storyteller.artcraft-launcher.png")).ok();
+    let icon = eframe::icon_data::from_png_bytes(include_bytes!("../../../assets/branding/pwds-strike-launcher-256.png")).ok();
     let mut viewport = egui::ViewportBuilder::default()
-        .with_title("ArtCraft Launcher")
+        .with_title("PWDS Strike Launcher")
         .with_app_id(APP_ID)
         .with_inner_size(DEFAULT_WINDOW_SIZE)
         .with_min_inner_size(MIN_WINDOW_SIZE)
@@ -592,7 +591,7 @@ fn report_startup_failure(attempt: RendererAttempt, error: &eframe::Error, lang:
     let message = startup_failure_message(lang, &backend_label(attempt), &error.to_string());
     log::error!("{message}");
     rfd::MessageDialog::new()
-        .set_title("ArtCraft Launcher")
+        .set_title("PWDS Strike Launcher")
         .set_description(message)
         .set_level(rfd::MessageLevel::Error)
         .set_buttons(rfd::MessageButtons::Ok)
@@ -602,7 +601,7 @@ fn report_startup_failure(attempt: RendererAttempt, error: &eframe::Error, lang:
 /// The startup-failure dialog's text in `lang`: the English message is the lookup key, and the
 /// `@msg` row carries the placeholders over into the translation, as every status message does.
 fn startup_failure_message(lang: i18n::Lang, backend: &str, error: &str) -> String {
-    let english = format!("ArtCraft Launcher couldn't start its window on {backend}: {error}");
+    let english = format!("PWDS Strike Launcher couldn't start its window on {backend}: {error}");
     i18n::message(lang, &english)
 }
 

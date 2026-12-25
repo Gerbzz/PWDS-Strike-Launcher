@@ -1,9 +1,8 @@
 [package]
 name = "artcraft-launcher-ui-egui"
-description = "ArtCraft Launcher's egui interface, shared by the desktop and web builds"
+description = "PWDS Strike Launcher egui interface"
 version.workspace = true
 edition.workspace = true
-license.workspace = true
 rust-version.workspace = true
 publish = false
 

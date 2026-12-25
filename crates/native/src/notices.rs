@@ -26,15 +26,9 @@ struct Saved {
     signature: String,
 }
 
-/// The current notices: fetched when `http` is given and a refresh is due, else the latest
-/// verified copy. `None` when there is no valid signed file, so nothing is shown.
-pub fn load(http: Option<&Http>, paths: &Paths, now: i64) -> Option<Notices> {
-    // Unit tests never reach the website: a slow answer would push the backend tests past
-    // their deadlines.
-    let fetched = http
-        .filter(|_| !cfg!(test) && due(Instant::now()))
-        .and_then(|http| fetch(http).map_err(|why| log::warn!("signed notices unavailable: {why}; using the verified copy")).ok());
-    serve(&LATEST, fetched, &cache_path(paths), now, verify)
+/// Upstream ArtCraft announcements are disabled in PWDS Strike Launcher.
+pub fn load(_http: Option<&Http>, _paths: &Paths, _now: i64) -> Option<Notices> {
+    None
 }
 
 fn verify(saved: &Saved, now: i64) -> Option<Notices> {

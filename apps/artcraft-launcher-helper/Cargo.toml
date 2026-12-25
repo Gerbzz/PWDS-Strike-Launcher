@@ -1,9 +1,8 @@
 [package]
 name = "artcraft-launcher-helper"
-description = "ArtCraft Launcher's installer helper: the only part of the launcher that runs elevated"
+description = "PWDS Strike Launcher installer helper: the only part of the launcher that runs elevated"
 version.workspace = true
 edition.workspace = true
-license.workspace = true
 rust-version.workspace = true
 build = "build.rs"
 publish = false

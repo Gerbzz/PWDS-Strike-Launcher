@@ -20,59 +20,10 @@ struct Saved {
     signature: String,
 }
 
-pub fn load_once(http: Option<&Http>, paths: &Paths) {
-    LOADED.call_once(|| {
-        let cache = paths.feed_cache().with_file_name("launcher-catalog.json");
-        let remote = http.ok_or_else(|| "HTTPS unavailable".to_string()).and_then(|h| {
-            let catalog = h.get_catalog_bytes(CATALOG_URL, MAX_CATALOG_BYTES)?.ok_or("hosted catalog is not published")?;
-            let signature = h.get_catalog_bytes(SIGNATURE_URL, MAX_SIGNATURE_BYTES)?.ok_or("catalog signature is not published")?;
-            let verified = VerifiedCatalog::verify(&catalog, &signature)?;
-            let saved = Saved {
-                catalog: String::from_utf8(catalog).map_err(|_| "catalog is not UTF-8")?,
-                signature: String::from_utf8(signature).map_err(|_| "signature is not UTF-8")?,
-            };
-            Ok((verified, saved))
-        });
-        let catalog = match remote {
-            Ok((verified, saved)) => {
-                if let Ok(bytes) = serde_json::to_vec(&saved)
-                    && let Err(why) = write_atomic(&cache, &bytes)
-                {
-                    log::warn!("could not cache signed catalog: {why}");
-                }
-                Some(verified)
-            }
-            Err(why) => {
-                log::warn!("hosted catalog unavailable: {why}; trying verified cache, then bundled catalog");
-                saved_catalog(&cache)
-            }
-        };
-        if let Some(catalog) = catalog {
-            if catalog.rejected_entries > 0 {
-                log::warn!("ignored {} invalid catalog entries", catalog.rejected_entries);
-            }
-            let mut icons = HashMap::new();
-            let mut network_available = true;
-            for (id, url, digest) in catalog.icons() {
-                if artcraft_launcher_core::catalog::app_icon_png(id).is_some_and(|b| valid_icon(b, digest)) {
-                    continue;
-                }
-                if let Some(icon) = fetch_cached_icon(http, &cache, "catalog-icon", url, digest, &mut network_available) {
-                    icons.insert(id.to_string(), icon);
-                }
-            }
-            let mut nightly_icons = HashMap::new();
-            for (id, url, digest) in catalog.nightly_icons() {
-                if artcraft_launcher_core::catalog::nightly_icon_png(id).is_some_and(|b| valid_icon(b, digest)) {
-                    continue;
-                }
-                if let Some(icon) = fetch_cached_icon(http, &cache, "catalog-nightly-icon", url, digest, &mut network_available) {
-                    nightly_icons.insert(id.to_string(), icon);
-                }
-            }
-            catalog.activate_with_nightly_icons(icons, nightly_icons);
-        }
-    });
+pub fn load_once(_http: Option<&Http>, _paths: &Paths) {
+    // PWDS Strike Launcher uses its offline, build-time 26-app Strike Suite catalog
+    // (`assets/branding/strike-catalog.toml`) and never fetches upstream `getartcraft.com`.
+    LOADED.call_once(|| {});
 }
 
 fn fetch_cached_icon(http: Option<&Http>, cache: &Path, prefix: &str, url: &str, digest: &str, network_available: &mut bool) -> Option<Vec<u8>> {

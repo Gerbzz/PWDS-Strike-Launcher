@@ -20,14 +20,14 @@ pub fn current_version() -> Option<Version> {
     craft_update::self_update::current_version(&craft_update::suite::LAUNCHER, env!("CARGO_PKG_VERSION"))
 }
 
-/// How this copy is installed, if it's one the launcher knows how to replace.
+/// Upstream launcher self-updates are disabled in PWDS Strike Launcher.
 pub fn current() -> Option<Install> {
-    craft_update::self_update::current(&craft_update::suite::LAUNCHER)
+    None
 }
 
-/// Whether this copy can update itself: [`current`] finds it and, on Windows, it is signed.
+/// Upstream launcher self-updates are disabled in PWDS Strike Launcher.
 pub fn is_self_updating() -> bool {
-    craft_update::self_update::is_self_updating(&craft_update::suite::LAUNCHER)
+    false
 }
 
 fn to_update_paths(paths: &Paths) -> craft_update::Paths {
@@ -71,17 +71,14 @@ fn to_update_platform(platform: Platform) -> craft_update::Platform {
     }
 }
 
-/// Whether `release` is the version this launcher just updated itself to.
-pub fn just_updated_to(paths: &Paths, release: &Release) -> bool {
-    let update_paths = to_update_paths(paths);
-    let update_release = to_update_release(release, "");
-    craft_update::self_update::just_updated_to(&update_paths, &update_release)
+/// Upstream launcher self-updates are disabled in PWDS Strike Launcher.
+pub fn just_updated_to(_paths: &Paths, _release: &Release) -> bool {
+    false
 }
 
-/// The error of the last update, if it failed, once.
-pub fn take_failure(paths: &Paths) -> Option<String> {
-    let update_paths = to_update_paths(paths);
-    craft_update::self_update::take_failure(&update_paths)
+/// Upstream launcher self-updates are disabled in PWDS Strike Launcher.
+pub fn take_failure(_paths: &Paths) -> Option<String> {
+    None
 }
 
 /// Downloads `release`, read from `repo` (the launcher's, or the one the feed renamed it to), for

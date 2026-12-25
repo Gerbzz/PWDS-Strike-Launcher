@@ -12,13 +12,16 @@ pub struct Paths {
     pub cache: PathBuf,
 }
 
-const DIR: &str = if cfg!(any(target_os = "macos", target_os = "windows")) { "ArtCraft Launcher" } else { "artcraft-launcher" };
+const DIR: &str = if cfg!(any(target_os = "macos", target_os = "windows")) { "PWDS-Strike-Launcher" } else { "pwds-strike-launcher" };
 
 impl Paths {
     pub fn new() -> Result<Self, String> {
         if let Some(root) = portable_root() {
             return Ok(Self::under(&root));
         }
+        #[cfg(windows)]
+        let data = dirs::config_dir().or_else(dirs::data_local_dir).ok_or("no per-user data folder on this system")?.join(DIR);
+        #[cfg(not(windows))]
         let data = dirs::data_local_dir().ok_or("no per-user data folder on this system")?.join(DIR);
         let cache = dirs::cache_dir().ok_or("no per-user cache folder on this system")?.join(DIR);
         Ok(Self { data, cache })
@@ -31,8 +34,11 @@ impl Paths {
     /// still refused. Stable storage keeps [`Self::new`], so its records stay byte-for-byte.
     pub fn new_resolved() -> Result<Self, String> {
         let (base, own) = match portable_root() {
-            Some(root) => (root.parent().ok_or("the portable folder has no parent")?.to_path_buf(), PathBuf::from("ArtCraftLauncherData")),
+            Some(root) => (root.parent().ok_or("the portable folder has no parent")?.to_path_buf(), PathBuf::from("PWDSStrikeLauncherData")),
             None => {
+                #[cfg(windows)]
+                let data = dirs::config_dir().or_else(dirs::data_local_dir).ok_or("no per-user data folder on this system")?;
+                #[cfg(not(windows))]
                 let data = dirs::data_local_dir().ok_or("no per-user data folder on this system")?;
                 let cache = dirs::cache_dir().ok_or("no per-user cache folder on this system")?;
                 return Ok(Self { data: resolve_existing(&data).join(DIR), cache: resolve_existing(&cache).join(DIR) });
@@ -152,7 +158,7 @@ impl Paths {
 
 /// The file in the data folder that holds the chosen downloads folder, and that folder's name.
 const DOWNLOADS_CHOICE: &str = "downloads-folder.txt";
-pub const DOWNLOADS_FOLDER: &str = "ArtCraft Launcher downloads";
+pub const DOWNLOADS_FOLDER: &str = "PWDS Strike Launcher downloads";
 
 /// The downloads folder written in `choice`, when it is still usable: an absolute path to an
 /// existing folder with the launcher's own name, and not a link. Anything else (a drive that is
@@ -287,11 +293,11 @@ fn resolve_existing(path: &std::path::Path) -> PathBuf {
 }
 
 /// Portable mode: a `portable.txt` beside the executable keeps everything in
-/// `ArtCraftLauncherData` next to it (the Windows portable zip ships one).
+/// `PWDSStrikeLauncherData` next to it (the Windows portable zip ships one).
 pub fn portable_root() -> Option<PathBuf> {
     let exe = std::env::current_exe().ok()?;
     let dir = exe.parent()?;
-    dir.join("portable.txt").is_file().then(|| dir.join("ArtCraftLauncherData"))
+    dir.join("portable.txt").is_file().then(|| dir.join("PWDSStrikeLauncherData"))
 }
 
 #[cfg(test)]

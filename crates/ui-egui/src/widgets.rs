@@ -1405,7 +1405,12 @@ pub fn wordmark_in(ui: &mut Ui, app: &artcraft_launcher_core::CraftApp, size: f3
 
 pub(crate) fn wordmark_text(ui: &Ui, app: &artcraft_launcher_core::CraftApp, size: f32, in_colour: bool) -> egui::text::LayoutJob {
     let t = Tokens::get(ui.ctx());
-    let (prefix, craft) = app.name.strip_suffix("Craft").map_or((app.name, ""), |p| (p, "Craft"));
+    let (prefix, suffix) = app
+        .name
+        .strip_suffix("Strike")
+        .map(|p| (p, "Strike"))
+        .or_else(|| app.name.strip_suffix("Craft").map(|p| (p, "Craft")))
+        .unwrap_or((app.name, ""));
     let mut job = egui::text::LayoutJob::default();
     let (family, spacing) = match size {
         _ if crate::card_type::is_classic(ui) => crate::card_type::name(size),
@@ -1415,7 +1420,7 @@ pub(crate) fn wordmark_text(ui: &Ui, app: &artcraft_launcher_core::CraftApp, siz
     let format =
         |color| egui::TextFormat { font_id: egui::FontId::new(size, family.clone()), color, extra_letter_spacing: spacing, ..Default::default() };
     job.append(prefix, 0.0, format(t.ink_strong));
-    job.append(craft, 0.0, format(if in_colour { t.app_ink(app) } else { t.muted }));
+    job.append(suffix, 0.0, format(if in_colour { t.app_ink(app) } else { t.muted }));
     job
 }
 

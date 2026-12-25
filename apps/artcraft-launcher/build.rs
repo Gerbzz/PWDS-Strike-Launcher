@@ -6,26 +6,21 @@
 
 fn main() {
     println!("cargo:rerun-if-changed=build.rs");
-    println!("cargo:rerun-if-changed=../../assets/app-icon/artcraft-launcher.ico");
+    println!("cargo:rerun-if-changed=../../assets/branding/pwds-strike-launcher.ico");
     println!("cargo:rerun-if-env-changed=ARTCRAFT_LAUNCHER_REQUIRE_WINRES");
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows") {
         return;
     }
-    // The exe's own imports come only from System32 (`LOAD_LIBRARY_SEARCH_SYSTEM32`), never its
-    // folder: a per-user install's folder is writable by the person's programs. Checked on
-    // Windows 11 with a planted `version.dll`. It doesn't cover DLLs that system DLLs load later,
-    // which is why elevated work runs in `artcraft-launcher-helper` instead.
     if std::env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("msvc") {
         println!("cargo:rustc-link-arg-bins=/DEPENDENTLOADFLAG:0x800");
     }
     let mut res = winresource::WindowsResource::new();
-    res.set_icon("../../assets/app-icon/artcraft-launcher.ico")
-        .set("ProductName", "ArtCraft Launcher")
-        .set("FileDescription", "ArtCraft Launcher")
-        .set("CompanyName", "Learning Machines LLC")
-        .set("LegalCopyright", "Copyright (c) the ArtCraft Launcher authors. MIT OR Apache-2.0.")
-        .set("OriginalFilename", "artcraft-launcher.exe")
-        .set("InternalName", "artcraft-launcher");
+    res.set_icon("../../assets/branding/pwds-strike-launcher.ico")
+        .set("ProductName", "PWDS Strike Launcher")
+        .set("FileDescription", "PWDS Strike Launcher")
+        .set("CompanyName", "PWDS")
+        .set("OriginalFilename", "pwds-strike-launcher.exe")
+        .set("InternalName", "pwds-strike-launcher");
     if let Err(e) = res.compile() {
         if std::env::var_os("ARTCRAFT_LAUNCHER_REQUIRE_WINRES").is_some() {
             println!("cargo:warning=embedding Windows resources failed: {e}");
