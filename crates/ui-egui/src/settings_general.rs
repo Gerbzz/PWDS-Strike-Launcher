@@ -216,19 +216,19 @@ impl LauncherUi {
                         switch_row(
                             ui,
                             &mut self.settings.hide_from_dock_when_hidden,
-                            tl!("Hide ArtCraft Launcher from the Dock while in the background"),
+                            "Hide PWDS Strike Launcher from the Dock while in the background",
                             "",
                         );
                     });
                 }
                 if let Some(mut on) = host.login_item()
-                    && switch_row(ui, &mut on, start_at_login_label(), tl!("Opens ArtCraft Launcher when you sign in.")).changed()
+                    && switch_row(ui, &mut on, start_at_login_label(), "Opens PWDS Strike Launcher when you sign in.").changed()
                     && let Err(e) = host.set_login_item(on)
                 {
                     login_failure = Some(e);
                 }
             }
-            switch_row(ui, &mut self.settings.hide_community_apps, tl!("Hide community apps"), tl!("Only show apps made by the Craft team."));
+            switch_row(ui, &mut self.settings.hide_community_apps, tl!("Hide community apps"), "Only show official PWDS Strike apps.");
         });
         if let Some(e) = login_failure {
             self.toast_from_ui(fmt(tl!("Couldn't change the login item: {e}"), &[("e", &e)]), true);
@@ -236,8 +236,8 @@ impl LauncherUi {
         self.language_font_warning(ui);
         section_heading(ui, tl!("Community"), "");
         rows_card(ui, |ui| {
-            setting_row(ui, tl!("Join the ArtCraft Discord"), tl!("Questions, ideas and news from the ArtCraft team"), |ui, _| {
-                if widgets::button(ui, tl!("Open Discord"), Kind::Secondary, 0.0).on_hover_text(self.discord_url).clicked() {
+            setting_row(ui, "PWDS Strike Launcher on GitHub", "Source code, issue tracking, and releases for the PWDS Strike Suite", |ui, _| {
+                if widgets::button(ui, "Open GitHub", Kind::Secondary, 0.0).on_hover_text(self.discord_url).clicked() {
                     widgets::open_external_link(ui.ctx(), self.discord_url);
                 }
             });

@@ -227,7 +227,7 @@ impl LauncherUi {
     /// have). The button can't explain on click, so its hover does.
     pub(crate) fn version_refusal(&self, entry: &crate::model::AppEntry, tag: &str) -> Option<String> {
         (entry.installed.is_some() && self.version_installs(entry, tag) == Some(false))
-            .then(|| crate::fmt(tl!("ArtCraft Launcher can't install version {version} over this copy."), &[("version", tag)]))
+            .then(|| format!("PWDS Strike Launcher can't install version {tag} over this copy."))
             .or_else(|| self.no_way_back(entry, tag))
     }
 

@@ -197,7 +197,7 @@ impl LauncherUi {
                 let nightly = if nightly_on { "on" } else { "off" };
                 let language = &self.settings.language;
                 ui.ctx().copy_text(format!(
-                    "ArtCraft Launcher {version}\nPlatform: {platform}\nUI engine: {engine}\nNightly builds: {nightly}\nLanguage: {language}\n"
+                    "PWDS Strike Launcher {version}\nPlatform: {platform}\nUI engine: {engine}\nNightly builds: {nightly}\nLanguage: {language}\n"
                 ));
                 copied = true;
             }

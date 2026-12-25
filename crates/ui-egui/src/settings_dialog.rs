@@ -355,12 +355,12 @@ impl LauncherUi {
         if self.settings_category == Updates && self.settings_whats_new_card(ui) {
             return;
         }
-        context_card(ui, tl!("ArtCraft Launcher"), 0.0, |ui| {
+        context_card(ui, "PWDS Strike Launcher", 0.0, |ui| {
             ui.label(format!("{} {}", tl!("Version"), env!("CARGO_PKG_VERSION")));
             if let Some(platform) = self.platform {
                 ui.label(platform.label());
             }
-            if self.caps.manage_apps && widgets::button(ui, tl!("Quit ArtCraft Launcher"), Kind::Secondary, 0.0).clicked() {
+            if self.caps.manage_apps && widgets::button(ui, "Quit PWDS Strike Launcher", Kind::Secondary, 0.0).clicked() {
                 host.quit();
             }
         });

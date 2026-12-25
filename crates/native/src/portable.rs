@@ -282,6 +282,7 @@ fn install_with_authentication(
     let executable = files
         .iter()
         .find(|relative| is_root_executable(relative, app))
+        .or_else(|| manifest_root_executable(&unpacked, &files))
         .ok_or("The portable ZIP does not contain the expected executable at its root.")?
         .clone();
     // Validate the entire transaction before moving any existing program file.
@@ -370,7 +371,33 @@ fn install_with_authentication(
 /// Whether a ZIP-relative path sits at the archive root and is one of the app's executables.
 fn is_root_executable(relative: &Path, app: &CraftApp) -> bool {
     relative.parent().is_some_and(|parent| parent.as_os_str().is_empty())
-        && relative.file_name().and_then(OsStr::to_str).is_some_and(|name| app.stems().any(|stem| name.eq_ignore_ascii_case(&format!("{stem}.exe"))))
+        && relative
+            .file_name()
+            .and_then(OsStr::to_str)
+            .is_some_and(|name| app.names().chain(app.stems()).any(|stem| name.eq_ignore_ascii_case(&format!("{stem}.exe"))))
+}
+
+/// Falls back to a safe root `.exe` declared by `build-manifest.json` or `strike-app.json` inside
+/// a PWDS Strike portable ZIP when its binary name differs from the app id.
+fn manifest_root_executable<'a>(unpacked: &Path, files: &'a [PathBuf]) -> Option<&'a PathBuf> {
+    let declared = ["build-manifest.json", "strike-app.json"].into_iter().find_map(|file| {
+        let text = std::fs::read_to_string(unpacked.join(file)).ok()?;
+        let json: serde_json::Value = serde_json::from_str(&text).ok()?;
+        for key in ["binary_name", "exe"] {
+            if let Some(name) = json.get(key).and_then(serde_json::Value::as_str)
+                && !name.is_empty()
+                && !name.contains(['/', '\\', ':'])
+                && name.to_ascii_lowercase().ends_with(".exe")
+            {
+                return Some(name.to_string());
+            }
+        }
+        None
+    })?;
+    files.iter().find(|relative| {
+        relative.parent().is_some_and(|parent| parent.as_os_str().is_empty())
+            && relative.file_name().and_then(OsStr::to_str).is_some_and(|name| name.eq_ignore_ascii_case(&declared))
+    })
 }
 
 /// Flattens a portable ZIP whose files all sit in one top-level folder (the official Windows
@@ -378,7 +405,7 @@ fn is_root_executable(relative: &Path, app: &CraftApp) -> bool {
 /// directory) into the flat layout a root launcher exe requires, passing already-flat layouts
 /// through. ZIPs mixing unrelated top-level folders are rejected.
 fn flatten_zip_layout(app: &CraftApp, unpacked: &Path, files: Vec<PathBuf>, entries: &[PathBuf]) -> Result<(PathBuf, Vec<PathBuf>), String> {
-    if files.iter().any(|relative| is_root_executable(relative, app)) {
+    if files.iter().any(|relative| is_root_executable(relative, app)) || manifest_root_executable(unpacked, &files).is_some() {
         return Ok((unpacked.to_path_buf(), files));
     }
     let prefix = files.first().and_then(|path| path.components().next()).ok_or("The portable ZIP contains no files.")?.as_os_str().to_os_string();

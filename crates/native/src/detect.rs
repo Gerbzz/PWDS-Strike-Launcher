@@ -510,12 +510,56 @@ pub mod windows {
         matching.or_else(|| candidates.first()).cloned()
     }
 
-    /// Discovers locally staged PWDS Strike binaries beside the launcher suite folder
-    /// (e.g. `<suite_root>\<AppName>\<AppName>.exe` or `<suite_root>\<AppName>.exe`),
-    /// under `%APPDATA%\PWDS-Strike-Launcher\apps\<id>\`, or under `%LOCALAPPDATA%\Programs\PWDS\<AppName>\`.
-    /// Reads an optional `build-manifest.json` (`version` field) or PE `ProductVersion` when present.
+    /// Reads a version string from `build-manifest.json` (`appVersion`, `version`, or `tag`)
+    /// or `strike-app.json` (`version` or `channel_version`) beside `exe`.
+    pub(crate) fn manifest_version(exe: &std::path::Path) -> Option<artcraft_launcher_core::version::Version> {
+        let dir = exe.parent()?;
+        for (file, keys) in [("build-manifest.json", &["appVersion", "version", "tag"][..]), ("strike-app.json", &["version", "channel_version"][..])]
+        {
+            let path = dir.join(file);
+            let Ok(text) = std::fs::read_to_string(path) else { continue };
+            let Ok(json) = serde_json::from_str::<serde_json::Value>(&text) else { continue };
+            for key in keys {
+                if let Some(ver) = json.get(*key).and_then(serde_json::Value::as_str).and_then(version::parse) {
+                    return Some(ver);
+                }
+            }
+        }
+        None
+    }
+
+    /// Reads an optional single-filename `.exe` declared in `build-manifest.json` or `strike-app.json`.
+    fn manifest_binary_name(dir: &std::path::Path) -> Option<String> {
+        let valid_exe = |name: &str| !name.is_empty() && !name.contains(['/', '\\', ':']) && name.to_ascii_lowercase().ends_with(".exe");
+        for file in ["build-manifest.json", "strike-app.json"] {
+            let Ok(text) = std::fs::read_to_string(dir.join(file)) else { continue };
+            let Ok(json) = serde_json::from_str::<serde_json::Value>(&text) else { continue };
+            for key in ["binary_name", "exe"] {
+                if let Some(name) = json.get(key).and_then(serde_json::Value::as_str).filter(|n| valid_exe(n)) {
+                    return Some(name.to_string());
+                }
+            }
+            if let Some(bins) = json.get("binaries").and_then(serde_json::Value::as_object) {
+                if let Some(name) = bins.keys().find(|k| valid_exe(k) && !k.to_ascii_lowercase().contains("-cli")) {
+                    return Some(name.clone());
+                }
+                if let Some(name) = bins.keys().find(|k| valid_exe(k)) {
+                    return Some(name.clone());
+                }
+            }
+        }
+        None
+    }
+
+    /// Discovers locally staged PWDS Strike binaries via `PWDS_STRIKE_APPS_DIR`, beside the launcher
+    /// suite folder (`<suite_root>\<AppName>\<AppName>.exe` or `<suite_root>\<AppName>.exe`),
+    /// under `%APPDATA%\PWDS-Strike-Launcher\apps\<id>\`, `%LOCALAPPDATA%\Programs\PWDS\<AppName>\`,
+    /// or the standard local staging root `C:\Dev\apps\`.
     fn detect_staged_strike_app(app: &CraftApp) -> Option<Installed> {
         let mut roots: Vec<PathBuf> = Vec::new();
+        if let Some(override_dir) = std::env::var_os("PWDS_STRIKE_APPS_DIR").filter(|v| !v.is_empty()) {
+            roots.push(PathBuf::from(override_dir));
+        }
         if let Ok(exe) = std::env::current_exe()
             && let Some(launcher_dir) = exe.parent()
             && let Some(suite_root) = launcher_dir.parent()
@@ -528,10 +572,17 @@ pub mod windows {
         if let Some(local) = std::env::var_os("LOCALAPPDATA") {
             roots.push(PathBuf::from(local).join("Programs").join("PWDS"));
         }
+        let dev_apps = PathBuf::from(r"C:\Dev\apps");
+        if dev_apps.is_dir() && !roots.iter().any(|r| r == &dev_apps) {
+            roots.push(dev_apps);
+        }
         let mut candidates: Vec<PathBuf> = Vec::new();
         for root in &roots {
             for folder_name in app.names().chain(app.stems()) {
                 let dir = root.join(folder_name);
+                if let Some(declared) = manifest_binary_name(&dir) {
+                    candidates.push(dir.join(declared));
+                }
                 for exe_stem in app.names().chain(app.stems()) {
                     candidates.push(dir.join(format!("{exe_stem}.exe")));
                 }
@@ -541,14 +592,7 @@ pub mod windows {
             }
         }
         let exe = candidates.into_iter().find(|p| p.is_file())?;
-        let manifest_version = exe
-            .parent()
-            .map(|dir| dir.join("build-manifest.json"))
-            .filter(|p| p.is_file())
-            .and_then(|p| std::fs::read_to_string(p).ok())
-            .and_then(|text| serde_json::from_str::<serde_json::Value>(&text).ok())
-            .and_then(|json| json.get("version").and_then(serde_json::Value::as_str).and_then(version::parse));
-        let ver = executable_version(&exe).or(manifest_version);
+        let ver = executable_version(&exe).or_else(|| manifest_version(&exe));
         Some(Installed {
             version: ver,
             source: InstallSource::Launcher,

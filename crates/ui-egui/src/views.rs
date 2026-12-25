@@ -167,7 +167,7 @@ fn update_split<'a>(ui: &Ui, place: Place, main_w: f32, open: &'a str, update: &
 /// Why a newer release noted beside an installed copy isn't offered as an update: `newer` from
 /// [`LauncherUi::out_of_reach`].
 fn out_of_reach_tip(newer: Option<String>) -> Option<String> {
-    Some(fmt(tl!("{latest} is out, but ArtCraft Launcher can't install it over this copy."), &[("latest", &newer?)]))
+    Some(format!("{} is out, but PWDS Strike Launcher can't install it over this copy.", newer?))
 }
 
 /// The height of a table row.
@@ -295,7 +295,7 @@ impl LauncherUi {
             };
             crate::brand::paint(ui, logo_style, compact_brand, logo_rect, &t);
             let home = ui.interact(cell, ui.scope_id().with("brand-home"), Sense::click());
-            home.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, tl!("ArtCraft")));
+            home.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, "PWDS Strike"));
             if home.has_focus() {
                 widgets::paint_focus_ring(ui, logo_rect.expand(4.0), &t);
             }
@@ -357,7 +357,7 @@ impl LauncherUi {
 
     fn origin_tabs(&mut self, ui: &mut Ui) {
         if !self.settings.hide_community_apps {
-            let options = [(None, tl!("All apps")), (Some(AppKind::Official), tl!("ArtCraft")), (Some(AppKind::Community), tl!("Community"))];
+            let options = [(None, tl!("All apps")), (Some(AppKind::Official), "PWDS Strike"), (Some(AppKind::Community), tl!("Community"))];
             let cells = options.map(|(kind, label)| (kind, widgets::Cell { label, tip: label, count: None }));
             let sizes = if ui.available_width() >= 680.0 { [96.0, 80.0, 136.0] } else { [0.0; 3] }.map(|width| vec2(width, crate::bar::h(ui)));
             widgets::cells_with_focus(ui, &mut self.origin_filter, &cells, 0.0, false, &sizes);
@@ -376,7 +376,7 @@ impl LauncherUi {
                     widgets::tag(ui, tl!("Update"), t.accent, Color32::WHITE);
                     ui.add_space(4.0);
                     ui.label(
-                        RichText::new(fmt(tl!("ArtCraft Launcher {version} is available."), &[("version", &r.version_label())]))
+                        RichText::new(format!("PWDS Strike Launcher {} is available.", r.version_label()))
                             .family(theme::medium())
                             .color(t.ink_strong),
                     );
@@ -2581,9 +2581,9 @@ enum PinDropAxis {
 /// The pages the toolbar's toggle offers, in order: the Craft App Suite, Fonts (desktop only),
 /// and Extensions when its feature flag is enabled.
 fn pages(extensions: bool) -> Vec<(Page, widgets::Cell<'static>)> {
-    let mut pages = vec![(Page::Apps, widgets::Cell { label: tl!("Apps"), tip: tl!("Craft App Suite"), count: None })];
+    let mut pages = vec![(Page::Apps, widgets::Cell { label: tl!("Apps"), tip: "PWDS Strike Suite", count: None })];
     if cfg!(not(target_arch = "wasm32")) {
-        pages.push((Page::Fonts, widgets::Cell { label: tl!("Fonts"), tip: tl!("Fonts for every Craft app"), count: None }));
+        pages.push((Page::Fonts, widgets::Cell { label: tl!("Fonts"), tip: "Fonts for every Strike app", count: None }));
     }
     if extensions {
         pages.push((Page::Extensions, widgets::Cell { label: tl!("Extensions"), tip: tl!("Extensions"), count: None }));

@@ -499,7 +499,9 @@ fn install_at_with_profile(
         #[cfg(windows)]
         PackageKind::PortableZip => {
             let mut accept = |record: &Record| {
-                if release.version.is_some() && crate::detect::windows::executable_version(&record.path).as_ref() != release.version.as_ref() {
+                let installed_ver =
+                    crate::detect::windows::executable_version(&record.path).or_else(|| crate::detect::windows::manifest_version(&record.path));
+                if release.version.is_some() && installed_ver.is_some() && installed_ver.as_ref() != release.version.as_ref() {
                     return Err("The portable executable does not match the selected version. The installation was rolled back.".into());
                 }
                 if let Some(profile) = profile {
@@ -593,6 +595,7 @@ pub(crate) fn bind_artifact_version(app: &CraftApp, release: &Release, asset: &A
     let stems: Vec<&str> = app.stems().collect();
     if let Some(release_version) = release_version
         && let Some(parsed) = artcraft_launcher_core::platform::parse_asset_name(&asset.name, &stems)
+        && !parsed.version.is_empty()
         && version::parse(&parsed.version).as_ref() != Some(release_version)
     {
         return Err(mismatch());

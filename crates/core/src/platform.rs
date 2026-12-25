@@ -258,8 +258,41 @@ fn strip_stem_prefix<'a>(base: &'a str, stem: &str, sep: char) -> Option<&'a str
     }
 }
 
-/// Reads `<stem>-<version>-<os>-<arch>[-portable].<ext>` or Studio's `<Stem>_<version>_<arch>[_<locale>].<ext>`;
-/// `None` for checksums, zsync files, CLI and web bundles, or anything else.
+/// Normalizes a Windows architecture token in portable ZIP filenames.
+fn windows_zip_token(arch: &str) -> Option<&'static str> {
+    match arch {
+        "x64" | "x86_64" => Some("windows-x64"),
+        "x86" => Some("windows-x86"),
+        "arm64" | "aarch64" => Some("windows-arm64"),
+        _ => None,
+    }
+}
+
+/// Parses PWDS Strike portable ZIP names such as `<RepoName>-windows-x64.zip`,
+/// `<RepoName>-windows-x64-portable.zip`, or `<RepoName>-<version>-windows-x64.zip`.
+fn parse_strike_portable_zip(name: &str, stems: &[&str]) -> Option<AssetName> {
+    let base = name.strip_suffix("-portable.zip").or_else(|| name.strip_suffix(".zip"))?;
+    for stem in stems {
+        let Some(rest) = strip_stem_prefix(base, stem, '-') else { continue };
+        let mut parts = rest.rsplitn(3, '-');
+        let (Some(arch), Some(os), maybe_ver) = (parts.next(), parts.next(), parts.next()) else { continue };
+        if !os.eq_ignore_ascii_case("windows") {
+            continue;
+        }
+        let Some(token) = windows_zip_token(&arch.to_ascii_lowercase()) else { continue };
+        let version = match maybe_ver {
+            None => String::new(),
+            Some(ver) if crate::version::parse(ver).is_some() && ver.starts_with(|c: char| c.is_ascii_digit()) => ver.to_string(),
+            Some(_) => continue,
+        };
+        return Some(AssetName { stem: (*stem).to_string(), version, token: token.to_string(), kind: PackageKind::PortableZip });
+    }
+    None
+}
+
+/// Reads `<stem>-<version>-<os>-<arch>[-portable].<ext>`, PWDS Strike's `<App>-windows-<arch>.zip`,
+/// or Studio's `<Stem>_<version>_<arch>[_<locale>].<ext>`; `None` for checksums, zsync files, CLI
+/// and web bundles, or anything else.
 pub fn parse_asset_name(name: &str, stems: &[&str]) -> Option<AssetName> {
     const KINDS: [PackageKind; 10] = [
         PackageKind::PortableZip,
@@ -273,39 +306,40 @@ pub fn parse_asset_name(name: &str, stems: &[&str]) -> Option<AssetName> {
         PackageKind::ArchPkg,
         PackageKind::Flatpak,
     ];
-    let (kind, base) = KINDS.iter().find_map(|k| name.strip_suffix(k.suffix()).map(|b| (*k, b)))?;
-    for stem in stems {
-        if let Some(rest) = strip_stem_prefix(base, stem, '-') {
-            // rest = <version>-<os>-<arch>; os and arch never contain '-', versions may.
-            let mut parts = rest.rsplitn(3, '-');
-            let (Some(arch), Some(os), Some(version)) = (parts.next(), parts.next(), parts.next()) else { continue };
-            if crate::version::parse(version).is_none() || !version.starts_with(|c: char| c.is_ascii_digit()) {
-                continue;
+    if let Some((kind, base)) = KINDS.iter().find_map(|k| name.strip_suffix(k.suffix()).map(|b| (*k, b))) {
+        for stem in stems {
+            if let Some(rest) = strip_stem_prefix(base, stem, '-') {
+                // rest = <version>-<os>-<arch>; os and arch never contain '-', versions may.
+                let mut parts = rest.rsplitn(3, '-');
+                let (Some(arch), Some(os), Some(version)) = (parts.next(), parts.next(), parts.next()) else { continue };
+                if crate::version::parse(version).is_none() || !version.starts_with(|c: char| c.is_ascii_digit()) {
+                    continue;
+                }
+                return Some(AssetName { stem: (*stem).to_string(), version: version.to_string(), token: format!("{os}-{arch}"), kind });
             }
-            return Some(AssetName { stem: (*stem).to_string(), version: version.to_string(), token: format!("{os}-{arch}"), kind });
-        }
-        if let Some(rest) = strip_stem_prefix(base, stem, '_') {
-            // Studio / Tauri format: <version>_<arch>[_<locale>] where <arch> may be `x86_64`.
-            let Some((version, suffix)) = rest.split_once('_') else { continue };
-            if crate::version::parse(version).is_none() || !version.starts_with(|c: char| c.is_ascii_digit()) {
-                continue;
-            }
-            let arch_token = if suffix == "x86_64" || suffix.starts_with("x86_64_") { "x86_64" } else { suffix.split('_').next().unwrap_or("") };
-            let token = match (kind, arch_token) {
-                (PackageKind::Dmg, "universal") => Some("macos-universal".to_string()),
-                (PackageKind::Dmg, "x86_64" | "x64") => Some("macos-x86_64".to_string()),
-                (PackageKind::Dmg, "aarch64" | "arm64") => Some("macos-aarch64".to_string()),
-                (PackageKind::Msi | PackageKind::PortableZip, "x86_64" | "x64") => Some("windows-x64".to_string()),
-                (PackageKind::Msi | PackageKind::PortableZip, "x86") => Some("windows-x86".to_string()),
-                (PackageKind::Msi | PackageKind::PortableZip, "arm64" | "aarch64") => Some("windows-arm64".to_string()),
-                _ => None,
-            };
-            if let Some(token) = token {
-                return Some(AssetName { stem: (*stem).to_string(), version: version.to_string(), token, kind });
+            if let Some(rest) = strip_stem_prefix(base, stem, '_') {
+                // Studio / Tauri format: <version>_<arch>[_<locale>] where <arch> may be `x86_64`.
+                let Some((version, suffix)) = rest.split_once('_') else { continue };
+                if crate::version::parse(version).is_none() || !version.starts_with(|c: char| c.is_ascii_digit()) {
+                    continue;
+                }
+                let arch_token = if suffix == "x86_64" || suffix.starts_with("x86_64_") { "x86_64" } else { suffix.split('_').next().unwrap_or("") };
+                let token = match (kind, arch_token) {
+                    (PackageKind::Dmg, "universal") => Some("macos-universal".to_string()),
+                    (PackageKind::Dmg, "x86_64" | "x64") => Some("macos-x86_64".to_string()),
+                    (PackageKind::Dmg, "aarch64" | "arm64") => Some("macos-aarch64".to_string()),
+                    (PackageKind::Msi | PackageKind::PortableZip, "x86_64" | "x64") => Some("windows-x64".to_string()),
+                    (PackageKind::Msi | PackageKind::PortableZip, "x86") => Some("windows-x86".to_string()),
+                    (PackageKind::Msi | PackageKind::PortableZip, "arm64" | "aarch64") => Some("windows-arm64".to_string()),
+                    _ => None,
+                };
+                if let Some(token) = token {
+                    return Some(AssetName { stem: (*stem).to_string(), version: version.to_string(), token, kind });
+                }
             }
         }
     }
-    None
+    parse_strike_portable_zip(name, stems)
 }
 
 /// The best asset of `release` for `platform`, trying `kinds` in order and, within a kind, the
@@ -636,6 +670,18 @@ mod tests {
         // FigCraft also ships its collaboration server; that tarball is not the app.
         assert_eq!(parse_asset_name("figcraft-server-0.5.1-linux-x86_64.tar.gz", &["figcraft"]), None);
         assert!(parse_asset_name("figcraft-0.5.1-linux-x86_64.tar.gz", &["figcraft"]).is_some());
+
+        // Standardized PWDS Strike Windows portable ZIPs: `<RepoName>-windows-x64.zip` and versioned forms.
+        let strike = parse_asset_name("FilmStrike-windows-x64.zip", &["filmstrike", "clipstrike"]).unwrap();
+        assert_eq!(
+            (strike.stem.as_str(), strike.version.as_str(), strike.token.as_str(), strike.kind),
+            ("filmstrike", "", "windows-x64", PackageKind::PortableZip)
+        );
+        let strike_ver = parse_asset_name("VectorStrike-0.21.0-windows-x64.zip", &["vectorstrike"]).unwrap();
+        assert_eq!((strike_ver.version.as_str(), strike_ver.token.as_str(), strike_ver.kind), ("0.21.0", "windows-x64", PackageKind::PortableZip));
+        let launcher_zip = parse_asset_name("PWDS-Strike-Launcher-windows-x64.zip", &["pwds-strike-launcher"]).unwrap();
+        assert_eq!((launcher_zip.token.as_str(), launcher_zip.kind), ("windows-x64", PackageKind::PortableZip));
+        assert_eq!(parse_asset_name("filmstrike-cli-windows-x64.zip", &["filmstrike"]), None);
     }
 
     /// Studio's underscore-form MSI and DMG names parse cleanly, including `x86_64` and non-ASCII prefixes.

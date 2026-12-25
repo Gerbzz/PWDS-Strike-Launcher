@@ -1,6 +1,6 @@
 [package]
 name = "artcraft-launcher-web"
-description = "ArtCraft Launcher in the browser: the Craft App Suite's latest releases, with downloads for the visitor's system"
+description = "PWDS Strike Launcher web preview: the 26-app PWDS Strike Suite catalog and download links"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

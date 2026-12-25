@@ -128,9 +128,11 @@ impl Tray {
             self.language = lang.code().to_string();
         }
         let tip = if count == 0 {
-            "ArtCraft Launcher".to_string()
+            "PWDS Strike Launcher".to_string()
+        } else if count == 1 {
+            "PWDS Strike Launcher · 1 update available".to_string()
         } else {
-            i18n::trn(lang, count as u64, "ArtCraft Launcher · {n} update available", "ArtCraft Launcher · {n} updates available")
+            format!("PWDS Strike Launcher · {count} updates available")
         };
         if tip != self.tooltip {
             let _ = self.icon.set_tooltip(Some(&tip));
@@ -156,7 +158,7 @@ mod tests {
             // Left as tray-icon picks it there: "<pid>-<n>".
             assert!(id.as_ref().starts_with(&pid), "{id:?}");
         } else {
-            assert_eq!(id.as_ref(), "artcraft-launcher");
+            assert_eq!(id.as_ref(), "pwds-strike-launcher");
         }
     }
 }

@@ -1,12 +1,12 @@
-<#
+﻿<#
 .SYNOPSIS
-  Build, sign and package ArtCraft Launcher for Windows.
+  Build, sign and package PWDS Strike Launcher for Windows.
 
 .DESCRIPTION
   Produces, in $env:DIST (default: dist/release):
-    artcraft-launcher-<version>-windows-<arch>.msi            per-user installer with a setup wizard (WiX v5)
-    artcraft-launcher-<version>-windows-<arch>-portable.zip   artcraft-launcher.exe, its installer
-                                                              helper and portable.txt
+    pwds-strike-launcher-<version>-windows-<arch>.msi   per-user installer with a setup wizard (WiX v5)
+    PWDS-Strike-Launcher-windows-<arch>.zip             pwds-strike-launcher.exe, its installer
+                                                        helper, craft-ai-mcp.exe, and portable.txt
 
   The binary links the C runtime statically (+crt-static), so neither the MSI nor the portable
   zip needs the Visual C++ redistributable. Signing is delegated to sign.ps1 (skipped with a
@@ -30,11 +30,12 @@ $ErrorActionPreference = 'Stop'
 $Root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 
 # ---- app-specific values ----------------------------------------------------------------------
-$Pkg = 'artcraft-launcher'          # cargo package and binary
+$Pkg = 'artcraft-launcher'          # cargo package and built binary
+$OutBase = 'pwds-strike-launcher'   # shipped launcher binary and MSI prefix
 $Helper = 'artcraft-launcher-helper' # the installer helper, the only program that runs elevated
 $GatewayPkg = 'artcraft-launcher-mcp' # cargo package of the shipped craft-ai-mcp gateway
 $GatewayExe = 'craft-ai-mcp.exe'
-$AppName = 'ArtCraft Launcher'      # display name
+$AppName = 'PWDS Strike Launcher'   # display name
 
 function Invoke-Native([string] $What, [scriptblock] $Block) {
   Write-Output "==> $What"
@@ -99,7 +100,8 @@ if (-not $CatalogOutputDir -or -not (Test-Path -LiteralPath (Join-Path $CatalogO
 }
 
 $Bin = Join-Path $TargetDir "$Target\release"
-$Exe = "$Pkg.exe"
+$BuiltExe = "$Pkg.exe"
+$Exe = "$OutBase.exe"
 
 # Check the PE header before packaging. Machine (COFF header) must match -Arch, so an x64 build
 # can never ship labelled arm64. Subsystem (optional header) must be 2 = Windows GUI, so no
@@ -111,7 +113,7 @@ function Get-PeHeader([string] $Path) {
 }
 $Machine = switch ($Arch) { 'x64' { 0x8664 } 'x86' { 0x14C } 'arm64' { 0xAA64 } }
 $HelperExe = "$Helper.exe"
-foreach ($e in $Exe, $HelperExe) {
+foreach ($e in $BuiltExe, $HelperExe) {
   $h = Get-PeHeader (Join-Path $Bin $e)
   if ($h.Machine -ne $Machine) { throw "$e is for machine 0x$('{0:X}' -f $h.Machine), expected 0x$('{0:X}' -f $Machine) ($Arch)" }
   if ($h.Subsystem -ne 2) { throw "$e has PE subsystem $($h.Subsystem), expected 2 (Windows GUI)" }
@@ -128,7 +130,7 @@ Remove-Item -Recurse -Force $Stage -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force -Path $Stage | Out-Null
 # Dependency font notices are required even without optional craft-fonts.
 Copy-Item -LiteralPath (Join-Path $Root 'NOTICE') -Destination $Stage
-Copy-Item (Join-Path $Bin $Exe) $Stage
+Copy-Item (Join-Path $Bin $BuiltExe) (Join-Path $Stage $Exe)
 Copy-Item (Join-Path $Bin $HelperExe) $Stage
 Copy-Item (Join-Path $Bin $GatewayExe) $Stage
 
@@ -137,26 +139,20 @@ Copy-Item (Join-Path $Bin $GatewayExe) $Stage
 & (Join-Path $PSScriptRoot 'sign.ps1') (Join-Path $Stage $GatewayExe)
 
 # ---- MSI ---------------------------------------------------------------------------------------
-# The setup wizard's art, drawn here (System.Drawing) in getartcraft.com's style so the MSI shows
-# ArtCraft rather than WiX's stock bitmaps. Both must be 24-bit BMPs:
-#   - dialog, 493x312: the Welcome and Finish pages' backdrop. Their text sits on the right, so
-#     that stays white; the left panel is ours: the blue ArtCraft mark, the white wordmark, a mono
-#     "Launcher" label and the Craft apps' icons in a hairline grid.
-#   - banner, 493x58: across the top of the inner pages. The page title is drawn over its left
-#     side, so that stays white; the right end is a dark cell with the mark.
-# The ArtCraft mark and wordmark are drawn as supplied (docs/brand/LICENSE-brand.txt).
+# The setup wizard's art, drawn here (System.Drawing) in PWDS Strike Suite's style so the MSI shows
+# PWDS branding rather than WiX's stock bitmaps. Both must be 24-bit BMPs:
+#   - dialog, 493x312: the Welcome and Finish pages' backdrop.
+#   - banner, 493x58: across the top of the inner pages.
 function New-InstallerArt([string] $BannerOut, [string] $DialogOut) {
   Add-Type -AssemblyName System.Drawing
   $ink = [System.Drawing.ColorTranslator]::FromHtml('#121316')
-  $accent = [System.Drawing.ColorTranslator]::FromHtml('#2d81ff')
+  $accent = [System.Drawing.ColorTranslator]::FromHtml('#f97316')
+  $white = [System.Drawing.ColorTranslator]::FromHtml('#f2f1ee')
   $muted = [System.Drawing.Color]::FromArgb(153, 242, 241, 238)
   $line = [System.Drawing.Color]::FromArgb(38, 242, 241, 238)
-  # Official apps in the signed catalog's order. Limit the art to its five-row grid.
+  # Official Strike apps in catalog order. Limit the art to its five-row grid.
   $apps = @(Get-Content -LiteralPath (Join-Path $CatalogOutputDir 'installer-apps.txt') | Select-Object -First 20)
-  $mark = [System.Drawing.Image]::FromFile((Join-Path $Root 'assets\app-icon\hicolor\256x256\apps\ai.storyteller.artcraft-launcher.png'))
-  $wordmark = [System.Drawing.Image]::FromFile((Join-Path $Root 'docs\brand\artcraft-logo-white.png'))
-  # Reuse the exact build's signature- and digest-verified icons, including offline overrides.
-  # No independent catalog parser or network fetch is needed at packaging time.
+  $mark = [System.Drawing.Image]::FromFile((Join-Path $Root 'assets\branding\pwds-strike-launcher-256.png'))
   $icons = $apps | ForEach-Object {
     $icon = Join-Path $CatalogOutputDir "app-icons\$_.png"
     if (-not (Test-Path -LiteralPath $icon -PathType Leaf)) {
@@ -164,9 +160,9 @@ function New-InstallerArt([string] $BannerOut, [string] $DialogOut) {
     }
     [System.Drawing.Image]::FromFile($icon)
   }
-  # The site's label face; GDI+ draws a variable font at its default instance (Regular).
   $fonts = New-Object System.Drawing.Text.PrivateFontCollection
   $fonts.AddFontFile((Join-Path $Root 'assets\fonts\GeistMono-Variable.ttf'))
+  $wordmarkFont = New-Object System.Drawing.Font $fonts.Families[0], 13, ([System.Drawing.FontStyle]::Bold), ([System.Drawing.GraphicsUnit]::Pixel)
   $labelFont = New-Object System.Drawing.Font $fonts.Families[0], 9, ([System.Drawing.FontStyle]::Regular), ([System.Drawing.GraphicsUnit]::Pixel)
   try {
     foreach ($spec in @(@($BannerOut, 493, 58), @($DialogOut, 493, 312))) {
@@ -188,8 +184,10 @@ function New-InstallerArt([string] $BannerOut, [string] $DialogOut) {
           $g.FillRectangle($panel, 0, 0, 164, 312)
           $g.FillRectangle($stripe, 162, 0, 2, 312)
           $g.DrawImage($mark, 16, 18, 44, 44)
-          $g.DrawImage($wordmark, 22, 74, 120, [int](120 * $wordmark.Height / $wordmark.Width))
-          # "LAUNCHER" in mono capitals, spaced like the site's labels (0.15 em).
+          $whiteBrush = New-Object System.Drawing.SolidBrush $white
+          $g.DrawString('PWDS', $wordmarkFont, $stripe, 22, 72, [System.Drawing.StringFormat]::GenericTypographic)
+          $g.DrawString('STRIKE', $wordmarkFont, $whiteBrush, 68, 72, [System.Drawing.StringFormat]::GenericTypographic)
+          $whiteBrush.Dispose()
           $brush = New-Object System.Drawing.SolidBrush $muted
           $x = 22.0
           foreach ($ch in 'LAUNCHER'.ToCharArray()) {
@@ -213,7 +211,7 @@ function New-InstallerArt([string] $BannerOut, [string] $DialogOut) {
       $bmp.Dispose()
     }
   } finally {
-    $labelFont.Dispose(); $fonts.Dispose(); $mark.Dispose(); $wordmark.Dispose()
+    $wordmarkFont.Dispose(); $labelFont.Dispose(); $fonts.Dispose(); $mark.Dispose()
     $icons | ForEach-Object { $_.Dispose() }
   }
 }
@@ -221,13 +219,13 @@ $Banner = Join-Path $Stage 'installer-banner.bmp'
 $Dialog = Join-Path $Stage 'installer-dialog.bmp'
 New-InstallerArt $Banner $Dialog
 
-$Msi = Join-Path $Dist "$Pkg-$Version-windows-$Arch.msi"
+$Msi = Join-Path $Dist "$OutBase-$Version-windows-$Arch.msi"
 & (Join-Path $PSScriptRoot 'check-icons.ps1')
 Invoke-Native 'wix build' {
   wix build (Join-Path $PSScriptRoot "$Pkg.wxs") -arch $Arch `
     -ext WixToolset.UI.wixext -ext WixToolset.Util.wixext `
     -culture en-US -loc (Join-Path $PSScriptRoot "$Pkg.en-us.wxl") `
-    -d "Version=$MsiVersion" -d "DisplayVersion=$Version" -d "BinDir=$Stage" -d "IconPath=$(Join-Path $Root "assets\app-icon\$Pkg.ico")" `
+    -d "Version=$MsiVersion" -d "DisplayVersion=$Version" -d "BinDir=$Stage" -d "IconPath=$(Join-Path $Root 'assets\branding\pwds-strike-launcher.ico')" `
     -d "BannerBmp=$Banner" -d "DialogBmp=$Dialog" `
     -o $Msi
 }
@@ -240,21 +238,21 @@ Remove-Item -Force -ErrorAction SilentlyContinue ([IO.Path]::ChangeExtension($Ms
 & (Join-Path $PSScriptRoot 'sign.ps1') $Msi
 
 # ---- portable zip ------------------------------------------------------------------------------
-$Portable = Join-Path $TargetDir "windows-package\$Pkg-$Version-windows-$Arch-portable"
+$Portable = Join-Path $TargetDir "windows-package\PWDS-Strike-Launcher-windows-$Arch"
 Remove-Item -Recurse -Force $Portable -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force -Path $Portable | Out-Null
 Copy-Item (Join-Path $Stage $Exe) $Portable
 Copy-Item (Join-Path $Stage $HelperExe) $Portable
 Copy-Item (Join-Path $Stage $GatewayExe) $Portable
-foreach ($f in 'README.md', 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE', 'ATTRIBUTION.md') {
+foreach ($f in 'strike-app.json', 'README.md', 'SOURCE_SCOPE.md', 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE', 'ATTRIBUTION.md') {
   $p = Join-Path $Root $f
   if (Test-Path $p) { Copy-Item $p $Portable }
 }
-# portable.txt beside artcraft-launcher.exe switches on portable mode: settings and the download
-# cache go to ArtCraftLauncherData\ next to the exe instead of %APPDATA%.
+# portable.txt beside pwds-strike-launcher.exe switches on portable mode: settings and the download
+# cache go to PWDSStrikeLauncherData\ next to the exe instead of %APPDATA%\PWDS-Strike-Launcher.
 Copy-Item (Join-Path $PSScriptRoot 'portable.txt') $Portable
-$Zip = Join-Path $Dist "$Pkg-$Version-windows-$Arch-portable.zip"
+$Zip = Join-Path $Dist "PWDS-Strike-Launcher-windows-$Arch.zip"
 Remove-Item -Force $Zip -ErrorAction SilentlyContinue
-Compress-Archive -Path $Portable -DestinationPath $Zip
+Compress-Archive -Path (Join-Path $Portable '*') -DestinationPath $Zip
 
 Get-Item $Msi, $Zip | Format-Table Name, Length

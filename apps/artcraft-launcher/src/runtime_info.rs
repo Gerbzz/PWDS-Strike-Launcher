@@ -68,7 +68,7 @@ fn target_folder(folder: RuntimeFolder, paths: &Paths, settings_path: Option<&Pa
 /// when the person cancels. The copy is the file as last saved, so a change made in the last
 /// seconds may not be in it.
 pub fn export_settings(settings: &Path) -> Result<bool, String> {
-    let Some(target) = rfd::FileDialog::new().set_file_name("artcraft-launcher-settings.ron").add_filter("RON", &["ron"]).save_file() else {
+    let Some(target) = rfd::FileDialog::new().set_file_name("pwds-strike-launcher-settings.ron").add_filter("RON", &["ron"]).save_file() else {
         return Ok(false);
     };
     copy_settings(settings, &target).map(|()| true)

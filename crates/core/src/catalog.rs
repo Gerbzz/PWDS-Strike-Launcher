@@ -236,164 +236,44 @@ mod tests {
         assert!(nightly_icon_png("notacraft").is_none());
     }
 
-    /// Every catalog entry must have a distinct lookup key.
+    /// Every catalog entry must have a distinct lookup key and valid PWDS Strike metadata.
     #[test]
     fn suite_has_unique_ids() {
-        assert!(SUITE.len() >= 20, "expected at least 20 apps in SUITE, got {}", SUITE.len());
+        assert_eq!(SUITE.len(), 26, "expected 26 PWDS Strike apps in SUITE, got {}", SUITE.len());
         let mut ids: Vec<_> = SUITE.iter().map(|a| a.id).collect();
         ids.sort_unstable();
         ids.dedup();
         assert_eq!(ids.len(), SUITE.len());
         for a in &SUITE {
-            // `Craft Anything` is `craft-anything`.
             assert_eq!(a.name.to_lowercase().replace(' ', "-"), a.id);
-            match a.kind {
-                AppKind::Official => assert_eq!(a.repo, format!("storytold/{}", a.id)),
-                AppKind::Community => assert!(!a.repo.starts_with("storytold/"), "{} is community", a.id),
-            }
+            assert_eq!(a.kind, AppKind::Official, "{} must be official", a.id);
+            assert!(a.repo.starts_with("Gerbzz/"), "{} must point to Gerbzz/* (got {})", a.id, a.repo);
+            assert_eq!(a.publisher, "PWDS");
+            assert_eq!(a.msi_publisher, Some("PWDS"));
+            assert_eq!(a.bundle_id(), format!("com.pwds.{}", a.id));
         }
     }
 
-    /// Every official app in the signed catalog uses the separate Nightly channel, while
-    /// community apps keep the ordinary version picker. Also cross-check against the checked-in
-    /// `craft-nightly-registry/v1` fixture copied from `storytold/craft-common-actions`.
     #[test]
-    fn separate_nightly_channel_follows_official_apps_in_the_signed_catalog() {
-        for app in &SUITE {
-            assert_eq!(app.has_separate_nightly_channel(), app.kind == AppKind::Official, "{}", app.id);
-        }
-        assert!(CraftApp::by_id("craft-anything").unwrap().has_separate_nightly_channel());
-        assert!(CraftApp::by_id("pdfcraft").unwrap().has_separate_nightly_channel());
-        assert!(!CraftApp::by_id("solidcraft").unwrap().has_separate_nightly_channel());
-        assert!(!CraftApp::by_id("mailcraft").unwrap().has_separate_nightly_channel());
+    fn filmstrike_and_modelstrike_keep_rename_aliases() {
+        let film = CraftApp::by_id("filmstrike").unwrap();
+        assert_eq!(film.repo, "Gerbzz/FilmStrike");
+        assert_eq!(film.former_repo, Some("Gerbzz/ClipStrike"));
+        assert_eq!(film.stems().collect::<Vec<_>>(), ["filmstrike", "clipstrike", "filmcraft"]);
+        assert_eq!(film.names().collect::<Vec<_>>(), ["FilmStrike", "ClipStrike"]);
+
+        let model = CraftApp::by_id("modelstrike").unwrap();
+        assert_eq!(model.repo, "Gerbzz/ModelStrike");
+        assert_eq!(model.stems().collect::<Vec<_>>(), ["modelstrike", "blendstrike", "modelstrike-ui"]);
+        assert_eq!(model.names().collect::<Vec<_>>(), ["ModelStrike", "BlendStrike"]);
         assert!(!LAUNCHER.has_separate_nightly_channel());
-
-        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../native/tests/fixtures/nightly-apps.json");
-        let registry: serde_json::Value =
-            serde_json::from_str(&std::fs::read_to_string(path).unwrap_or_else(|error| panic!("{path}: {error}"))).unwrap();
-        let apps = registry["apps"].as_object().unwrap_or_else(|| panic!("{path} has no apps table"));
-        for (id, entry) in apps {
-            if !entry["targets"].as_array().is_some_and(|targets| !targets.is_empty()) {
-                continue;
-            }
-            let repository = entry["repository"].as_str().unwrap_or_else(|| panic!("{id} has no repository"));
-            let app = CraftApp::by_id(id).unwrap_or_else(|| panic!("{id} is not in the catalog"));
-            assert!(app.kind == AppKind::Official && app.repo == repository, "{id} is not the official {repository} app");
-            assert!(app.has_separate_nightly_channel(), "{id} is in the registry but not the separate Nightly channel");
-        }
     }
 
     #[test]
-    fn solidcraft_is_a_community_app_with_its_own_bundle_id() {
-        let sc = CraftApp::by_id("solidcraft").unwrap();
-        assert_eq!(sc.kind, AppKind::Community);
-        assert_eq!(sc.repo, "tangency-labs/solidcraft");
-        assert_eq!(sc.bundle_id(), "io.tangencylabs.solidcraft");
-        assert_eq!(sc.bundle_ids().collect::<Vec<_>>(), ["io.tangencylabs.solidcraft", "ai.storyteller.solidcraft", "ai.storyteller.solvecraft"]);
-        assert_eq!(CraftApp::by_id("gridcraft").unwrap().bundle_id(), "ai.storyteller.gridcraft");
-        assert_eq!(CraftApp::by_id("gridcraft").unwrap().kind, AppKind::Official);
-        assert_eq!(sc.website(), "https://solidcraft.io");
-        assert!(sc.installs(crate::PackageKind::Dmg) && sc.installs(crate::PackageKind::Msi) && sc.installs(crate::PackageKind::Flatpak));
-        assert_eq!(sc.mac_team, Some("G5QA5U5X2S"));
-        assert_eq!(CraftApp::by_id("gridcraft").unwrap().mac_team, Some(ARTCRAFT_TEAM_ID));
-    }
-
-    #[test]
-    fn mailcraft_is_a_community_app_not_installed_on_mac() {
-        let mc = CraftApp::by_id("mailcraft").unwrap();
-        assert_eq!(mc.kind, AppKind::Community);
-        assert!(
-            matches!((mc.repo, mc.former_repo), ("UCSLabs/mailcraft", Some("UCS-Care-Group/mailcraft")) | ("UCS-Care-Group/mailcraft", None)),
-            "unexpected mailcraft repo: ({:?}, {:?})",
-            mc.repo,
-            mc.former_repo
-        );
-        assert_eq!(mc.bundle_id(), "io.github.billsecond.mailcraft");
-        assert_eq!(mc.website(), "https://mailcraft.work");
-        assert!(!mc.installs(crate::PackageKind::Dmg));
-        assert!(mc.installs(crate::PackageKind::Msi) && mc.installs(crate::PackageKind::Flatpak));
-    }
-
-    #[test]
-    fn texturecraft_is_an_official_app() {
-        let app = CraftApp::by_id("texturecraft").unwrap();
-        assert_eq!(app.kind, AppKind::Official);
-        assert_eq!(app.repo, "storytold/texturecraft");
-        assert_eq!(app.bundle_id(), "ai.storyteller.texturecraft");
-        assert_eq!(app.website(), "https://getartcraft.com/apps/texturecraft");
-        assert_eq!(app.mac_team, Some(ARTCRAFT_TEAM_ID));
-    }
-
-    #[test]
-    fn materialcraft_is_an_official_app() {
-        let app = CraftApp::by_id("materialcraft").unwrap();
-        assert_eq!(app.kind, AppKind::Official);
-        assert_eq!(app.repo, "storytold/materialcraft");
-        assert_eq!(app.bundle_id(), "ai.storyteller.materialcraft");
-        assert!(
-            matches!(app.website().as_str(), "https://getartcraft.com/apps/materialcraft" | "https://github.com/storytold/materialcraft"),
-            "unexpected materialcraft website: {}",
-            app.website()
-        );
-        assert_eq!(app.mac_team, Some(ARTCRAFT_TEAM_ID));
-    }
-
-    #[test]
-    fn anicraft_is_an_official_app() {
-        let app = CraftApp::by_id("anicraft").expect("anicraft");
-        assert_eq!(
-            (app.kind, app.repo, app.bundle_id(), app.mac_team),
-            (AppKind::Official, "storytold/anicraft", "ai.storyteller.anicraft".into(), Some(ARTCRAFT_TEAM_ID))
-        );
-        assert_eq!(app.website(), "https://github.com/storytold/anicraft");
-    }
-
-    #[test]
-    fn craft_anything_is_an_official_app() {
-        let ca = CraftApp::by_id("craft-anything").unwrap();
-        assert_eq!(ca.kind, AppKind::Official);
-        assert_eq!(ca.repo, "storytold/craft-anything");
-        assert_eq!(ca.bundle_id(), "ai.storyteller.craft-anything");
-        assert_eq!(ca.website(), "https://getartcraft.com/apps/craft-anything");
-        assert_eq!(ca.mac_team, Some(ARTCRAFT_TEAM_ID));
-    }
-
-    #[test]
-    fn pdfcraft_also_answers_to_printcraft() {
-        let pdf = CraftApp::by_id("pdfcraft").unwrap();
-        assert_eq!(pdf.stems().collect::<Vec<_>>(), ["pdfcraft", "printcraft"]);
-        assert_eq!(pdf.names().collect::<Vec<_>>(), ["PdfCraft", "PrintCraft"]);
-        assert_eq!(pdf.website(), "https://getartcraft.com/apps/pdfcraft");
-        assert_eq!(CraftApp::by_id("wordcraft").unwrap().website(), "https://getartcraft.com/apps/wordcraft");
-    }
-
-    /// Apps can specify custom macOS bundle names and platform support.
-    #[test]
-    fn mac_bundle_names_and_platform_support() {
-        let photo = CraftApp::by_id("photocraft").unwrap();
-        assert_eq!(photo.mac_bundle_name(), "PhotoCraft");
-        assert_eq!(photo.mac_bundle_names().collect::<Vec<_>>(), ["PhotoCraft"]);
-        assert!(photo.runs_on(crate::Os::FreeBsd));
-        assert!(photo.runs_on(crate::Os::Linux));
-        assert!(photo.runs_on(crate::Os::MacOs));
-        assert!(photo.runs_on(crate::Os::Windows));
-
-        let custom = CraftApp {
-            former_names: &["ArtCraft"],
-            mac_bundle_name: Some("ArtCraft"),
-            ..app(
-                "artcraft",
-                "ArtCraft Studio",
-                "AI image and video creation",
-                [[47, 123, 245], [26, 91, 196], [127, 176, 255]],
-                "storytold/artcraft",
-            )
-        };
-        assert_eq!(custom.mac_bundle_name(), "ArtCraft");
-        assert_eq!(custom.mac_bundle_names().collect::<Vec<_>>(), ["ArtCraft", "ArtCraft Studio"]);
-        assert!(!custom.runs_on(crate::Os::FreeBsd));
-        assert!(custom.runs_on(crate::Os::Linux));
-        assert!(custom.runs_on(crate::Os::MacOs));
-        assert!(custom.runs_on(crate::Os::Windows));
+    fn launcher_identity_points_to_pwds_repo() {
+        assert_eq!(LAUNCHER.id, "pwds-strike-launcher");
+        assert_eq!(LAUNCHER.name, "PWDS Strike Launcher");
+        assert_eq!(LAUNCHER.repo, "Gerbzz/PWDS-Strike-Launcher");
+        assert_eq!(GITHUB_OWNER, "Gerbzz");
     }
 }
