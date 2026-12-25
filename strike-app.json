@@ -1,0 +1,26 @@
+{
+  "id": "pwds-strike-launcher",
+  "name": "PWDS Strike Launcher",
+  "repo": "Gerbzz/PWDS-Strike-Launcher",
+  "publisher": "PWDS",
+  "category": "launcher",
+  "lane": "bucket_a",
+  "upstream": "storytold/craft-launcher",
+  "upstream_commit": "10dec94b65ab8c09909cb20f71c106be2e58e64c",
+  "version": "0.21.3",
+  "stack": "rust-egui-wgpu",
+  "binary_name": "pwds-strike-launcher.exe",
+  "helper_binary_name": "artcraft-launcher-helper.exe",
+  "mcp_binary_name": "craft-ai-mcp.exe",
+  "cargo_packages": [
+    "artcraft-launcher",
+    "artcraft-launcher-helper",
+    "artcraft-launcher-mcp"
+  ],
+  "portable_zip_pattern": "PWDS-Strike-Launcher-windows-x64.zip",
+  "msi_pattern": "pwds-strike-launcher-{version}-windows-x64.msi",
+  "appdata_dir": "%APPDATA%\\PWDS-Strike-Launcher",
+  "local_apps_dir": "C:\\Dev\\apps",
+  "catalog_apps_count": 26,
+  "release_workflow": ".github/workflows/release-windows.yml"
+}

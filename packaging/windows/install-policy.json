@@ -1,0 +1,55 @@
+{
+  "id": "pwds-strike-launcher",
+  "name": "PWDS Strike Launcher",
+  "mode": "perUser",
+  "upgradeCode": "1AC08DBF-D4CF-4BA4-A81E-CAA5C1004974",
+  "sources": [
+    "artcraft-launcher.wxs"
+  ],
+  "icon": "assets/branding/pwds-strike-launcher.ico",
+  "localization": [
+    "artcraft-launcher.en-us.wxl"
+  ],
+  "extensions": [
+    "UI",
+    "Util"
+  ],
+  "payloads": [
+    "NOTICE",
+    "pwds-strike-launcher.exe",
+    "artcraft-launcher-helper.exe",
+    "craft-ai-mcp.exe"
+  ],
+  "registry": [
+    [
+      "1",
+      "Software\\PWDS\\PWDS Strike Launcher",
+      "InstallDir",
+      "[INSTALLFOLDER]"
+    ],
+    [
+      "1",
+      "Software\\PWDS\\PWDS Strike Launcher",
+      "DesktopShortcutChoice",
+      "[DESKTOPSHORTCUTCHOICE]"
+    ],
+    [
+      "1",
+      "Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\pwds-strike-launcher.exe",
+      "",
+      "[#ArtCraftLauncherExe]"
+    ],
+    [
+      "1",
+      "Software\\PWDS\\PWDS Strike Launcher",
+      "StartMenuShortcut",
+      "#1"
+    ],
+    [
+      "1",
+      "Software\\PWDS\\PWDS Strike Launcher",
+      "DesktopShortcut",
+      "#1"
+    ]
+  ]
+}

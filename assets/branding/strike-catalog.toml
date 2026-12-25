@@ -1,0 +1,680 @@
+# PWDS Strike Suite catalog — 26 Strike applications published under github.com/Gerbzz
+# Bundled offline at build time by crates/core/build.rs.
+
+[[apps]]
+id = "filmstrike"
+name = "FilmStrike"
+tagline = "Multitrack video editing, timeline effects, and export"
+color = [229, 72, 77]
+ink_light = [181, 34, 41]
+ink_dark = [255, 138, 141]
+repo = "Gerbzz/FilmStrike"
+former_repo = "Gerbzz/ClipStrike"
+former_ids = ["clipstrike", "filmcraft"]
+former_names = ["ClipStrike"]
+kind = "official"
+publisher = "PWDS"
+msi_publisher = "PWDS"
+bundle = "com.pwds.filmstrike"
+site = "https://github.com/Gerbzz/FilmStrike"
+desktop_categories = ["AudioVideo", "Video", "AudioVideoEditing"]
+startup_wm_class = "filmstrike"
+
+[apps.details]
+headline = "Native multitrack video editor built for fast timelines and clean exports."
+about = "FilmStrike edits multi-layer timelines with GPU effects, color grading, audio loudness, and hardware-accelerated export."
+platforms = "Windows · Linux · macOS"
+
+[[apps.details.features]]
+title = "Non-linear timeline"
+text = "Trim, ripple, keyframe effects, and layer titles at 60 fps."
+
+[[apps.details.features]]
+title = "Headless CLI assembly"
+text = "Assemble timeline projects from DemoStrike capture plans automatically."
+
+[[apps]]
+id = "photostrike"
+name = "PhotoStrike"
+tagline = "Layered raster image editing and retouching"
+color = [47, 123, 245]
+ink_light = [26, 91, 196]
+ink_dark = [127, 176, 255]
+repo = "Gerbzz/PhotoStrike"
+former_ids = ["photocraft"]
+kind = "official"
+publisher = "PWDS"
+msi_publisher = "PWDS"
+bundle = "com.pwds.photostrike"
+site = "https://github.com/Gerbzz/PhotoStrike"
+desktop_categories = ["Graphics", "2DGraphics", "RasterGraphics"]
+startup_wm_class = "photostrike"
+
+[apps.details]
+headline = "GPU-accelerated raster studio for layers, masks, brushes, and retouching."
+about = "PhotoStrike provides non-destructive adjustments, selections, filters, and native .pstrike document workflows."
+platforms = "Windows · Linux · macOS"
+
+[[apps.details.features]]
+title = "Layers and masks"
+text = "Blend modes, adjustment layers, and precision masking."
+
+[[apps]]
+id = "vectorstrike"
+name = "VectorStrike"
+tagline = "Precision vector illustration and SVG design"
+color = [245, 158, 11]
+ink_light = [180, 83, 9]
+ink_dark = [252, 211, 77]
+repo = "Gerbzz/VectorStrike"
+former_ids = ["vectorcraft"]
+kind = "official"
+publisher = "PWDS"
+msi_publisher = "PWDS"
+bundle = "com.pwds.vectorstrike"
+site = "https://github.com/Gerbzz/VectorStrike"
+desktop_categories = ["Graphics", "2DGraphics", "VectorGraphics"]
+startup_wm_class = "vectorstrike"
+
+[apps.details]
+headline = "Fast Bezier vector drawing, boolean paths, and crisp SVG/PDF export."
+about = "VectorStrike combines native GPU vector rendering with path operations, typography, and .vstrike documents."
+platforms = "Windows · Linux · macOS"
+
+[[apps.details.features]]
+title = "Path precision"
+text = "Pen tools, boolean shapes, gradients, and clean SVG output."
+
+[[apps]]
+id = "lightstrike"
+name = "LightStrike"
+tagline = "RAW photography cataloging and color grading"
+color = [14, 165, 233]
+ink_light = [3, 105, 161]
+ink_dark = [125, 211, 252]
+repo = "Gerbzz/LightStrike"
+former_ids = ["lightcraft"]
+kind = "official"
+publisher = "PWDS"
+msi_publisher = "PWDS"
+bundle = "com.pwds.lightstrike"
+site = "https://github.com/Gerbzz/LightStrike"
+desktop_categories = ["Graphics", "Photography"]
+startup_wm_class = "lightstrike"
+
+[apps.details]
+headline = "Non-destructive RAW developer and photo library manager."
+about = "LightStrike organizes large photo catalogs with exposure, curves, color wheels, masks, and batch export."
+platforms = "Windows · Linux · macOS"
+
+[[apps.details.features]]
+title = "RAW development"
+text = "Fast tone curves, HSL controls, and local masking."
+
+[[apps]]
+id = "effectstrike"
+name = "EffectStrike"
+tagline = "Motion graphics, VFX compositing, and rotoscoping"
+color = [139, 92, 246]
+ink_light = [109, 40, 217]
+ink_dark = [196, 181, 253]
+repo = "Gerbzz/EffectStrike"
+former_ids = ["effectcraft"]
+kind = "official"
+publisher = "PWDS"
+msi_publisher = "PWDS"
+bundle = "com.pwds.effectstrike"
+site = "https://github.com/Gerbzz/EffectStrike"
+desktop_categories = ["AudioVideo", "Video"]
+startup_wm_class = "effectstrike"
+
+[apps.details]
+headline = "Layer-based motion graphics and visual effects compositing."
+about = "EffectStrike animates shapes, text, masks, shaders, and keyframed compositions with native GPU rendering."
+platforms = "Windows · Linux · macOS"
+
+[[apps.details.features]]
+title = "Keyframed VFX"
+text = "Graph editor, matte rotoscoping, and multi-pass compositing."
+
+[[apps]]
+id = "animatestrike"
+name = "AnimateStrike"
+tagline = "2D vector animation, tweens, and timeline rigs"
+color = [236, 72, 153]
+ink_light = [190, 24, 93]
+ink_dark = [249, 168, 212]
+repo = "Gerbzz/AnimateStrike"
+former_ids = ["anicraft"]
+kind = "official"
+publisher = "PWDS"
+msi_publisher = "PWDS"
+bundle = "com.pwds.animatestrike"
+site = "https://github.com/Gerbzz/AnimateStrike"
+desktop_categories = ["Graphics", "2DGraphics"]
+startup_wm_class = "animatestrike"
+
+[apps.details]
+headline = "2D frame-by-frame and symbol-based vector animation studio."
+about = "AnimateStrike brings symbols, motion tweens, onion skinning, and Lottie/SVG/video export to native desktop."
+platforms = "Windows · Linux · macOS"
+
+[[apps.details.features]]
+title = "Symbols and tweens"
+text = "Timeline keyframes, easing curves, and vector brush strokes."
+
+[[apps]]
+id = "designstrike"
+name = "DesignStrike"
+tagline = "Page layout, print publishing, and editorial design"
+color = [244, 63, 94]
+ink_light = [190, 18, 60]
+ink_dark = [253, 164, 175]
+repo = "Gerbzz/DesignStrike"
+former_ids = ["designcraft"]
+kind = "official"
+publisher = "PWDS"
+msi_publisher = "PWDS"
+bundle = "com.pwds.designstrike"
+site = "https://github.com/Gerbzz/DesignStrike"
+desktop_categories = ["Graphics", "Publishing"]
+startup_wm_class = "designstrike"
+
+[apps.details]
+headline = "Multi-page layout, master spreads, and print-ready publishing."
+about = "DesignStrike handles linked text frames, grids, typography styles, and press-ready PDF output."
+platforms = "Windows · Linux · macOS"
+
+[[apps.details.features]]
+title = "Editorial spreads"
+text = "Master pages, baseline grids, and optical kerning."
+
+[[apps]]
+id = "figstrike"
+name = "FigStrike"
+tagline = "UI design, prototyping, and component systems"
+color = [99, 102, 241]
+ink_light = [67, 56, 202]
+ink_dark = [165, 180, 252]
+repo = "Gerbzz/FigStrike"
+former_ids = ["figcraft"]
+kind = "official"
+publisher = "PWDS"
+msi_publisher = "PWDS"
+bundle = "com.pwds.figstrike"
+site = "https://github.com/Gerbzz/FigStrike"
+desktop_categories = ["Graphics", "2DGraphics"]
+startup_wm_class = "figstrike"
+
+[apps.details]
+headline = "Local-first interface design and interactive prototyping."
+about = "FigStrike builds responsive auto-layout frames, reusable component libraries, and interactive flows offline."
+platforms = "Windows · Linux · macOS"
+
+[[apps.details.features]]
+title = "Components and flows"
+text = "Auto-layout frames, design tokens, and interactive prototypes."
+
+[[apps]]
+id = "audiostrike"
+name = "AudioStrike"
+tagline = "Multitrack DAW, audio mixing, and WAV mastering"
+color = [249, 115, 22]
+ink_light = [194, 65, 12]
+ink_dark = [253, 186, 116]
+repo = "Gerbzz/AudioStrike"
+former_ids = ["soundcraft"]
+kind = "official"
+publisher = "PWDS"
+msi_publisher = "PWDS"
+bundle = "com.pwds.audiostrike"
+site = "https://github.com/Gerbzz/AudioStrike"
+desktop_categories = ["AudioVideo", "Audio", "AudioVideoEditing"]
+startup_wm_class = "audiostrike"
+
+[apps.details]
+headline = "Low-latency digital audio workstation for editing, mixing, and mastering."
+about = "AudioStrike records, arranges, and mixes multitrack audio sessions with clean WAV/FLAC rendering."
+platforms = "Windows · Linux · macOS"
+
+[[apps.details.features]]
+title = "Multitrack mixer"
+text = "Track automation, DSP effects, and sample-accurate WAV export."
+
+[[apps]]
+id = "cadstrike"
+name = "CADStrike"
+tagline = "2D/3D parametric CAD drafting and DWG drawings"
+color = [20, 184, 166]
+ink_light = [15, 118, 110]
+ink_dark = [94, 234, 212]
+repo = "Gerbzz/CADStrike"
+former_ids = ["cadstrike-ui"]
+kind = "official"
+publisher = "PWDS"
+msi_publisher = "PWDS"
+bundle = "com.pwds.cadstrike"
+site = "https://github.com/Gerbzz/CADStrike"
+desktop_categories = ["Graphics", "Engineering"]
+startup_wm_class = "cadstrike"
+
+[apps.details]
+headline = "Precision technical drafting with DXF/DWG interoperability."
+about = "CADStrike offers snapped geometry, constraints, dimensions, layers, and legacy project import."
+platforms = "Windows · Linux · macOS"
+
+[[apps.details.features]]
+title = "Technical drafting"
+text = "Constraints, layers, dimensions, and DXF/DWG support."
+
+[[apps]]
+id = "modelstrike"
+name = "ModelStrike"
+tagline = "3D mesh modeling, inspection, and asset authoring"
+color = [6, 182, 212]
+ink_light = [14, 116, 144]
+ink_dark = [103, 232, 249]
+repo = "Gerbzz/ModelStrike"
+former_ids = ["blendstrike", "modelstrike-ui"]
+former_names = ["BlendStrike"]
+kind = "official"
+publisher = "PWDS"
+msi_publisher = "PWDS"
+bundle = "com.pwds.modelstrike"
+site = "https://github.com/Gerbzz/ModelStrike"
+desktop_categories = ["Graphics", "3DGraphics"]
+startup_wm_class = "modelstrike"
+
+[apps.details]
+headline = "Inspect, edit, and prepare 3D triangle meshes and game props."
+about = "ModelStrike provides lightweight 3D mesh inspection, transforms, and OBJ/glTF asset preparation."
+platforms = "Windows · Linux · macOS"
+
+[[apps.details.features]]
+title = "Mesh workspace"
+text = "Inspect topology, normals, and export clean 3D assets."
+
+[[apps]]
+id = "fontstrike"
+name = "FontStrike"
+tagline = "Native UFO typeface design and glyph editor"
+color = [59, 130, 246]
+ink_light = [29, 78, 216]
+ink_dark = [147, 197, 253]
+repo = "Gerbzz/FontStrike"
+former_ids = ["fontstrike-desktop"]
+kind = "official"
+publisher = "PWDS"
+msi_publisher = "PWDS"
+bundle = "com.pwds.fontstrike"
+site = "https://github.com/Gerbzz/FontStrike"
+desktop_categories = ["Graphics", "2DGraphics"]
+startup_wm_class = "fontstrike"
+
+[apps.details]
+headline = "Native Rust UFO font editor with Bezier glyph outlines and font compilation."
+about = "FontStrike edits UFO font sources with live HarfBuzz shaping preview and OTF/TTF compilation."
+platforms = "Windows · Linux · macOS"
+
+[[apps.details.features]]
+title = "UFO glyph studio"
+text = "Edit cubic/quadratic curves, kerning, and compile fonts natively."
+
+[[apps]]
+id = "mediastrike"
+name = "MediaStrike"
+tagline = "Fast native media playback and stream review"
+color = [16, 185, 129]
+ink_light = [4, 120, 87]
+ink_dark = [110, 231, 183]
+repo = "Gerbzz/MediaStrike"
+former_ids = ["playstrike"]
+kind = "official"
+publisher = "PWDS"
+msi_publisher = "PWDS"
+bundle = "com.pwds.mediastrike"
+site = "https://github.com/Gerbzz/MediaStrike"
+desktop_categories = ["AudioVideo", "Player"]
+startup_wm_class = "mediastrike"
+
+[apps.details]
+headline = "Lightweight desktop video and audio player for instant footage review."
+about = "MediaStrike plays local captures, playlists, and multi-track video files with frame stepping."
+platforms = "Windows · Linux · macOS"
+
+[[apps.details.features]]
+title = "Instant playback"
+text = "Frame-step scrubbing, playlists, and clean native transport."
+
+[[apps]]
+id = "streamstrike"
+name = "StreamStrike"
+tagline = "Live streaming, scene switching, and capture studio"
+color = [168, 85, 247]
+ink_light = [126, 34, 206]
+ink_dark = [216, 180, 254]
+repo = "Gerbzz/StreamStrike"
+kind = "official"
+publisher = "PWDS"
+msi_publisher = "PWDS"
+bundle = "com.pwds.streamstrike"
+site = "https://github.com/Gerbzz/StreamStrike"
+desktop_categories = ["AudioVideo", "Recorder"]
+startup_wm_class = "streamstrike"
+
+[apps.details]
+headline = "Scene composition, live broadcasting, and local screen recording."
+about = "StreamStrike manages multi-source scenes, audio routing, and broadcast profiles."
+platforms = "Windows · Linux · macOS"
+
+[[apps.details.features]]
+title = "Scene studio"
+text = "Organize overlays, capture sources, and recording presets."
+
+[[apps]]
+id = "gridstrike"
+name = "GridStrike"
+tagline = "Spreadsheets, formulas, tables, and XLSX workbooks"
+color = [34, 197, 94]
+ink_light = [21, 128, 61]
+ink_dark = [134, 239, 172]
+repo = "Gerbzz/GridStrike"
+former_ids = ["gridcraft"]
+kind = "official"
+publisher = "PWDS"
+msi_publisher = "PWDS"
+bundle = "com.pwds.gridstrike"
+site = "https://github.com/Gerbzz/GridStrike"
+desktop_categories = ["Office", "Spreadsheet"]
+startup_wm_class = "gridstrike"
+
+[apps.details]
+headline = "Fast native spreadsheet engine with formula recalculation and XLSX support."
+about = "GridStrike opens, edits, and calculates multi-sheet workbooks, CSV datasets, and charts cleanly."
+platforms = "Windows · Linux · macOS"
+
+[[apps.details.features]]
+title = "Workbook engine"
+text = "Formulas, pivot summaries, charts, and XLSX/CSV import-export."
+
+[[apps]]
+id = "wordstrike"
+name = "WordStrike"
+tagline = "Rich document writing, styling, and publishing"
+color = [37, 99, 235]
+ink_light = [29, 78, 216]
+ink_dark = [147, 197, 253]
+repo = "Gerbzz/WordStrike"
+former_ids = ["wordcraft"]
+kind = "official"
+publisher = "PWDS"
+msi_publisher = "PWDS"
+bundle = "com.pwds.wordstrike"
+site = "https://github.com/Gerbzz/WordStrike"
+desktop_categories = ["Office", "WordProcessor"]
+startup_wm_class = "wordstrike"
+
+[apps.details]
+headline = "Native rich-text word processor for clean, structured documents."
+about = "WordStrike brings distraction-free writing, paragraph styles, tables, and DOCX/PDF export."
+platforms = "Windows · Linux · macOS"
+
+[[apps.details.features]]
+title = "Structured documents"
+text = "Styles, headers, tables, and crisp paginated PDF export."
+
+[[apps]]
+id = "slidestrike"
+name = "SlideStrike"
+tagline = "Presentations, slide decks, and speaker layouts"
+color = [239, 68, 68]
+ink_light = [185, 28, 28]
+ink_dark = [252, 165, 165]
+repo = "Gerbzz/SlideStrike"
+former_ids = ["deckcraft"]
+kind = "official"
+publisher = "PWDS"
+msi_publisher = "PWDS"
+bundle = "com.pwds.slidestrike"
+site = "https://github.com/Gerbzz/SlideStrike"
+desktop_categories = ["Office", "Presentation"]
+startup_wm_class = "slidestrike"
+
+[apps.details]
+headline = "Visual presentation deck builder with crisp typography and templates."
+about = "SlideStrike crafts slide decks with vector shapes, speaker notes, and smooth full-screen presenting."
+platforms = "Windows · Linux · macOS"
+
+[[apps.details.features]]
+title = "Slide decks"
+text = "Master layouts, speaker notes, and PPTX/PDF export."
+
+[[apps]]
+id = "pdfstrike"
+name = "PDFStrike"
+tagline = "PDF page editing, review annotations, and forms"
+color = [220, 38, 38]
+ink_light = [153, 27, 27]
+ink_dark = [248, 113, 113]
+repo = "Gerbzz/PDFStrike"
+former_ids = ["pdfcraft"]
+kind = "official"
+publisher = "PWDS"
+msi_publisher = "PWDS"
+bundle = "com.pwds.pdfstrike"
+site = "https://github.com/Gerbzz/PDFStrike"
+desktop_categories = ["Office", "Viewer"]
+startup_wm_class = "pdfstrike"
+
+[apps.details]
+headline = "Inspect, reorder, annotate, and fill PDF documents locally."
+about = "PDFStrike provides fast native PDF rendering, page organization, markup notes, and form filling."
+platforms = "Windows · Linux · macOS"
+
+[[apps.details.features]]
+title = "Page & form tools"
+text = "Reorder pages, add review notes, and export clean PDFs."
+
+[[apps]]
+id = "notestrike"
+name = "NoteStrike"
+tagline = "Linked Markdown knowledge base and fast search"
+color = [234, 179, 8]
+ink_light = [161, 98, 7]
+ink_dark = [253, 224, 71]
+repo = "Gerbzz/NoteStrike"
+kind = "official"
+publisher = "PWDS"
+msi_publisher = "PWDS"
+bundle = "com.pwds.notestrike"
+site = "https://github.com/Gerbzz/NoteStrike"
+desktop_categories = ["Office", "TextEditor"]
+startup_wm_class = "notestrike"
+
+[apps.details]
+headline = "Local-first Markdown vault with wiki-links, backlinks, and instant search."
+about = "NoteStrike keeps plain Markdown files organized with backlink graphs, tags, and fast full-text indexing."
+platforms = "Windows · Linux · macOS"
+
+[[apps.details.features]]
+title = "Linked notes"
+text = "Bi-directional links, instant search, and plain-file storage."
+
+[[apps]]
+id = "codestrike"
+name = "CodeStrike"
+tagline = "Native code editor and developer workspace"
+color = [56, 189, 248]
+ink_light = [2, 132, 199]
+ink_dark = [125, 211, 252]
+repo = "Gerbzz/CodeStrike"
+kind = "official"
+publisher = "PWDS"
+msi_publisher = "PWDS"
+bundle = "com.pwds.codestrike"
+site = "https://github.com/Gerbzz/CodeStrike"
+desktop_categories = ["Development", "IDE"]
+startup_wm_class = "codestrike"
+
+[apps.details]
+headline = "Fast native source-code editor built for responsive project navigation."
+about = "CodeStrike combines syntax highlighting, multi-file search, git diffs, and integrated tooling."
+platforms = "Windows · Linux · macOS"
+
+[[apps.details.features]]
+title = "Fast editing"
+text = "Instant project search, syntax highlighting, and workspace tabs."
+
+[[apps]]
+id = "demostrike"
+name = "DemoStrike"
+tagline = "CS2 demo review, grenade discovery, and HLAE capture"
+color = [234, 88, 12]
+ink_light = [154, 52, 18]
+ink_dark = [251, 146, 60]
+repo = "Gerbzz/DemoStrike"
+former_ids = ["demostrike-rust-candidate"]
+kind = "official"
+publisher = "PWDS"
+msi_publisher = "PWDS"
+bundle = "com.pwds.demostrike"
+site = "https://github.com/Gerbzz/DemoStrike"
+desktop_categories = ["Game", "AudioVideo"]
+startup_wm_class = "demostrike"
+
+[apps.details]
+headline = "CS2 demo analytics, 2D replay, utility lineups, and automated HLAE capture."
+about = "DemoStrike parses CS2 .dem files, discovers grenade throws, drives supervised HLAE captures, and hands edits to FilmStrike."
+platforms = "Windows"
+
+[[apps.details.features]]
+title = "Utility & HLAE pipeline"
+text = "Inspect throws on 2D radar and capture clean multi-angle clips."
+
+[[apps]]
+id = "replaystrike"
+name = "ReplayStrike"
+tagline = "Instant gameplay replay capture and clip review"
+color = [132, 204, 22]
+ink_light = [77, 124, 15]
+ink_dark = [190, 242, 100]
+repo = "Gerbzz/ReplayStrike"
+kind = "official"
+publisher = "PWDS"
+msi_publisher = "PWDS"
+bundle = "com.pwds.replaystrike"
+site = "https://github.com/Gerbzz/ReplayStrike"
+desktop_categories = ["AudioVideo", "Recorder"]
+startup_wm_class = "replaystrike"
+
+[apps.details]
+headline = "Always-ready replay buffer and highlight organizer for desktop gaming."
+about = "ReplayStrike captures instant replays, trims highlight clips, and organizes sessions without heavy overhead."
+platforms = "Windows"
+
+[[apps.details.features]]
+title = "Instant highlights"
+text = "Low-overhead replay buffer with quick trim and tagging."
+
+[[apps]]
+id = "skinstrike"
+name = "SkinStrike"
+tagline = "Layered CS2 weapon finish authoring and PNG export"
+color = [217, 70, 239]
+ink_light = [162, 28, 175]
+ink_dark = [240, 171, 252]
+repo = "Gerbzz/SkinStrike"
+former_ids = ["skinstrike-ui"]
+kind = "official"
+publisher = "PWDS"
+msi_publisher = "PWDS"
+bundle = "com.pwds.skinstrike"
+site = "https://github.com/Gerbzz/SkinStrike"
+desktop_categories = ["Graphics", "Game"]
+startup_wm_class = "skinstrike"
+
+[apps.details]
+headline = "Design layered CS2 weapon finishes with live UV preview."
+about = "SkinStrike composes patterns, decals, and wear layers for CS2 workshop finish prototyping."
+platforms = "Windows · Linux · macOS"
+
+[[apps.details.features]]
+title = "Finish layers"
+text = "Compose patterns, masks, and export clean UV texture maps."
+
+[[apps]]
+id = "mapstrike"
+name = "MapStrike"
+tagline = "Level blockout modeling and OBJ/VMAP export"
+color = [101, 163, 13]
+ink_light = [63, 98, 18]
+ink_dark = [163, 230, 53]
+repo = "Gerbzz/MapStrike"
+kind = "official"
+publisher = "PWDS"
+msi_publisher = "PWDS"
+bundle = "com.pwds.mapstrike"
+site = "https://github.com/Gerbzz/MapStrike"
+desktop_categories = ["Graphics", "3DGraphics", "Game"]
+startup_wm_class = "mapstrike"
+
+[apps.details]
+headline = "Rapid greybox level blockout tool for CS2 and 3D map layouts."
+about = "MapStrike sketches brush-based map geometry and exports clean OBJ and experimental VMAP layouts."
+platforms = "Windows · Linux · macOS"
+
+[[apps.details.features]]
+title = "Greybox layouts"
+text = "Grid-snapped blockout volumes with OBJ export."
+
+[[apps]]
+id = "gamestrike"
+name = "GameStrike"
+tagline = "Game prototyping, scene tools, and asset pipeline"
+color = [225, 29, 72]
+ink_light = [159, 18, 57]
+ink_dark = [253, 164, 175]
+repo = "Gerbzz/GameStrike"
+former_ids = ["gamestrike-launcher"]
+kind = "official"
+publisher = "PWDS"
+msi_publisher = "PWDS"
+bundle = "com.pwds.gamestrike"
+site = "https://github.com/Gerbzz/GameStrike"
+desktop_categories = ["Development", "Game"]
+startup_wm_class = "gamestrike"
+
+[apps.details]
+headline = "Native game prototyping environment and scene editor."
+about = "GameStrike brings rapid scene assembly, entity inspection, and local asset iteration."
+platforms = "Windows · Linux · macOS"
+
+[[apps.details.features]]
+title = "Scene prototyping"
+text = "Inspect entities, tweak scenes, and iterate locally."
+
+[[apps]]
+id = "hungerstrike"
+name = "HungerStrike"
+tagline = "Kitchen inventory, grocery receipts, and pantry tracker"
+color = [217, 119, 6]
+ink_light = [146, 64, 14]
+ink_dark = [251, 191, 36]
+repo = "Gerbzz/HungerStrike"
+former_ids = ["hungerstrike-rust-desktop"]
+kind = "official"
+publisher = "PWDS"
+msi_publisher = "PWDS"
+bundle = "com.pwds.hungerstrike"
+site = "https://github.com/Gerbzz/HungerStrike"
+desktop_categories = ["Utility"]
+startup_wm_class = "hungerstrike"
+
+[apps.details]
+headline = "Track pantry inventory, grocery receipts, and household stock locally."
+about = "HungerStrike logs purchases, tracks freshness, and keeps household kitchen planning simple and offline."
+platforms = "Windows"
+
+[[apps.details.features]]
+title = "Pantry & receipts"
+text = "Scan receipts, monitor stock levels, and cut food waste."
