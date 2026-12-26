@@ -21,7 +21,7 @@ struct Saved {
 }
 
 pub fn load_once(_http: Option<&Http>, _paths: &Paths) {
-    // PWDS Strike Launcher uses its offline, build-time 26-app Strike Suite catalog
+    // PWDS Strike Launcher uses its offline, build-time 27-app Strike Suite catalog
     // (`assets/branding/strike-catalog.toml`) and never fetches upstream `getartcraft.com`.
     LOADED.call_once(|| {});
 }

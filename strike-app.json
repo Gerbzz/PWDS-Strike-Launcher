@@ -21,6 +21,6 @@
   "msi_pattern": "pwds-strike-launcher-{version}-windows-x64.msi",
   "appdata_dir": "%APPDATA%\\PWDS-Strike-Launcher",
   "local_apps_dir": "C:\\Dev\\apps",
-  "catalog_apps_count": 26,
+  "catalog_apps_count": 27,
   "release_workflow": ".github/workflows/release-windows.yml"
 }

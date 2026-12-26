@@ -239,7 +239,7 @@ mod tests {
     /// Every catalog entry must have a distinct lookup key and valid PWDS Strike metadata.
     #[test]
     fn suite_has_unique_ids() {
-        assert_eq!(SUITE.len(), 26, "expected 26 PWDS Strike apps in SUITE, got {}", SUITE.len());
+        assert_eq!(SUITE.len(), 27, "expected 27 PWDS Strike apps in SUITE, got {}", SUITE.len());
         let mut ids: Vec<_> = SUITE.iter().map(|a| a.id).collect();
         ids.sort_unstable();
         ids.dedup();

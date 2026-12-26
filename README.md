@@ -4,9 +4,9 @@
 <p align="center"><strong>Published by PWDS</strong></p>
 <h1 align="center">PWDS Strike Launcher</h1>
 
-The native Rust/egui suite launcher for all **26 PWDS Strike applications**. Built on the Craft Launcher foundation (`storytold/craft-launcher` @ `10dec94b`, `egui 0.37` + `craft-libs`), rebranded for PWDS with an offline 26-app Strike catalog, isolated `%APPDATA%\PWDS-Strike-Launcher` storage, disabled upstream ArtCraft feeds/self-updates, and automatic local suite binary detection.
+The native Rust/egui suite launcher for all **27 PWDS Strike applications**. Built on the Craft Launcher foundation (`storytold/craft-launcher` @ `10dec94b`, `egui 0.37` + `craft-libs`), rebranded for PWDS with an offline 27-app Strike catalog, isolated `%APPDATA%\PWDS-Strike-Launcher` storage, disabled upstream ArtCraft feeds/self-updates, and automatic local suite binary detection.
 
-## Included Strike Suite Catalog (26 Apps)
+## Included Strike Suite Catalog (27 Apps)
 
 | App | Repository | Focus |
 | --- | --- | --- |
@@ -36,6 +36,7 @@ The native Rust/egui suite launcher for all **26 PWDS Strike applications**. Bui
 | **MapStrike** | `Gerbzz/MapStrike` | Level blockout modeling and OBJ/VMAP export |
 | **GameStrike** | `Gerbzz/GameStrike` | Game prototyping, scene tools, and asset pipeline |
 | **HungerStrike** | `Gerbzz/HungerStrike` | Kitchen inventory, grocery receipts, and pantry tracker |
+| **SkyStrike** | `Gerbzz/SkyStrike` | Ultra-low-latency native voice and vision desktop AI control |
 
 ## Building from Source
 

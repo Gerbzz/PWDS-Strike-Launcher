@@ -2,11 +2,11 @@
 
 ## Purpose
 
-**PWDS Strike Launcher** is the unified native Rust/egui desktop suite manager for all **26 PWDS Strike applications** (`github.com/Gerbzz/*Strike`).
+**PWDS Strike Launcher** is the unified native Rust/egui desktop suite manager for all **27 PWDS Strike applications** (`github.com/Gerbzz/*Strike`).
 
 ## Offline Catalog & Release Authority
 
-- **Bundled 26-App Catalog:** `assets/branding/strike-catalog.toml` is compiled offline into `artcraft-launcher-core` by `crates/core/build.rs`. No build-time or runtime network calls to `getartcraft.com` are made.
+- **Bundled 27-App Catalog:** `assets/branding/strike-catalog.toml` is compiled offline into `artcraft-launcher-core` by `crates/core/build.rs`. No build-time or runtime network calls to `getartcraft.com` are made.
 - **GitHub Release Discovery:** Release lookups query only `github.com/Gerbzz/<Repo>` (plus declared `former_repo` redirects such as `Gerbzz/ClipStrike` for `FilmStrike`).
 - **Upstream Self-Update & Feeds Disabled:** `crates/native/src/self_update.rs`, `crates/native/src/hosted_catalog.rs`, `crates/native/src/notices.rs`, and `crates/native/src/backend.rs` disable upstream `storytold/craft-launcher` self-update checks, `getartcraft.com` hosted catalog overrides, and upstream announcement feeds.
 

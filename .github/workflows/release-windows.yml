@@ -56,7 +56,7 @@ jobs:
           $env:PATH = "$env:USERPROFILE\.dotnet\tools;$env:PATH"
           wix extension add -g WixToolset.UI.wixext/5.0.2 WixToolset.Util.wixext/5.0.2
 
-      - name: Validate launcher metadata, 26-app catalog, and MSI icon contract
+      - name: Validate launcher metadata, 27-app catalog, and MSI icon contract
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
@@ -66,7 +66,7 @@ jobs:
           if ($meta.binary_name -ne 'pwds-strike-launcher.exe') { throw "Unexpected binary_name: $($meta.binary_name)" }
           $catalog = Get-Content -Raw -LiteralPath 'assets\branding\strike-catalog.toml'
           $appCount = ([regex]::Matches($catalog, '(?m)^\[\[apps\]\]')).Count
-          if ($appCount -ne 26) { throw "Expected 26 apps in strike-catalog.toml, found $appCount" }
+          if ($appCount -ne 27) { throw "Expected 27 apps in strike-catalog.toml, found $appCount" }
           & '.\packaging\windows\check-icons.ps1'
 
       - name: Build Windows x64 binaries, MSI installer, and portable bundle

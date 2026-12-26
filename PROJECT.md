@@ -1,6 +1,6 @@
 # PWDS Strike Launcher — Project Overview
 
-**PWDS Strike Launcher** is the unified native Rust/egui desktop suite manager for all **26 PWDS Strike applications** published under `github.com/Gerbzz/*Strike`.
+**PWDS Strike Launcher** is the unified native Rust/egui desktop suite manager for all **27 PWDS Strike applications** published under `github.com/Gerbzz/*Strike`.
 
 ---
 
@@ -36,7 +36,7 @@ See [ATTRIBUTION.md](ATTRIBUTION.md) and [NOTICE](NOTICE) for full third-party p
 
 ## PWDS Strike Customizations & Boundaries
 
-- **Offline 26-App Catalog (`assets/branding/strike-catalog.toml`):** All 26 Strike applications (`FilmStrike`, `PhotoStrike`, `VectorStrike`, `LightStrike`, `EffectStrike`, `AnimateStrike`, `DesignStrike`, `FigStrike`, `AudioStrike`, `CADStrike`, `ModelStrike`, `FontStrike`, `MediaStrike`, `StreamStrike`, `GridStrike`, `WordStrike`, `SlideStrike`, `PDFStrike`, `NoteStrike`, `CodeStrike`, `DemoStrike`, `ReplayStrike`, `SkinStrike`, `MapStrike`, `GameStrike`, `HungerStrike`) are bundled offline with first-party icons under `assets/branding/app-icons/` and `assets/branding/nightly-icons/`, `Gerbzz/*` repositories, rename aliases (`ClipStrike` -> `FilmStrike`, `BlendStrike` -> `ModelStrike`), and binary stem aliases matching each repo's release artifact.
+- **Offline 27-App Catalog (`assets/branding/strike-catalog.toml`):** All 27 Strike applications (`FilmStrike`, `PhotoStrike`, `VectorStrike`, `LightStrike`, `EffectStrike`, `AnimateStrike`, `DesignStrike`, `FigStrike`, `AudioStrike`, `CADStrike`, `ModelStrike`, `FontStrike`, `MediaStrike`, `StreamStrike`, `GridStrike`, `WordStrike`, `SlideStrike`, `PDFStrike`, `NoteStrike`, `CodeStrike`, `DemoStrike`, `ReplayStrike`, `SkinStrike`, `MapStrike`, `GameStrike`, `HungerStrike`, `SkyStrike`) are bundled offline with first-party icons under `assets/branding/app-icons/` and `assets/branding/nightly-icons/`, `Gerbzz/*` repositories, rename aliases (`ClipStrike` -> `FilmStrike`, `BlendStrike` -> `ModelStrike`), and binary stem aliases matching each repo's release artifact.
 - **No Upstream ArtCraft Network Calls:** Upstream `getartcraft.com` hosted catalogs (`hosted_catalog.rs`), announcements (`notices.rs`), release feeds (`backend.rs`), and `storytold/craft-launcher` self-updates (`self_update.rs`) are disabled. Release checks target `github.com/Gerbzz/*` directly.
 - **Isolated Storage & Portable Mode:**
   - Standard Windows storage: `%APPDATA%\PWDS-Strike-Launcher` (`app.ron`, `installed.json`, `logs\`, `apps\`).
@@ -61,7 +61,7 @@ cargo build --release --locked -p artcraft-launcher -p artcraft-launcher-helper 
 
 Triggered on `workflow_dispatch` and `v*` git tags on `windows-latest`:
 
-1. Validates `strike-app.json`, the 26-app count in `assets/branding/strike-catalog.toml`, and `packaging/windows/check-icons.ps1`.
+1. Validates `strike-app.json`, the 27-app count in `assets/branding/strike-catalog.toml`, and `packaging/windows/check-icons.ps1`.
 2. Builds statically linked (`+crt-static`) Windows x64 release binaries (`pwds-strike-launcher.exe`, `artcraft-launcher-helper.exe`, `craft-ai-mcp.exe`) with embedded PWDS icon/VERSIONINFO resources (`ARTCRAFT_LAUNCHER_REQUIRE_WINRES=1`) and verifies PE machine (`0x8664`) and subsystem headers.
 3. Builds and validates the per-user WiX v5 MSI installer (`pwds-strike-launcher-<version>-windows-x64.msi`) with ICE50 icon checks and `packaging/windows/check-install-policy.ps1`.
 4. Packages `PWDS-Strike-Launcher-windows-x64.zip` containing `pwds-strike-launcher.exe`, `artcraft-launcher-helper.exe`, `craft-ai-mcp.exe`, `portable.txt`, `strike-app.json`, `build-manifest.json`, and license/attribution docs, plus outer `build-manifest.json` and `SHA256SUMS.txt`.

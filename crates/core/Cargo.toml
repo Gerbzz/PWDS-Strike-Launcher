@@ -1,6 +1,6 @@
 [package]
 name = "artcraft-launcher-core"
-description = "PWDS Strike Launcher core: the 26-app PWDS Strike Suite catalog, versions, release parsing and asset choice"
+description = "PWDS Strike Launcher core: the 27-app PWDS Strike Suite catalog, versions, release parsing and asset choice"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

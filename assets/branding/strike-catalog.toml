@@ -1,4 +1,4 @@
-# PWDS Strike Suite catalog — 26 Strike applications published under github.com/Gerbzz
+# PWDS Strike Suite catalog — 27 Strike applications published under github.com/Gerbzz
 # Bundled offline at build time by crates/core/build.rs.
 
 [[apps]]
@@ -678,3 +678,28 @@ platforms = "Windows"
 [[apps.details.features]]
 title = "Pantry & receipts"
 text = "Scan receipts, monitor stock levels, and cut food waste."
+
+[[apps]]
+id = "skystrike"
+name = "SkyStrike"
+tagline = "Ultra-low-latency native voice and vision desktop AI control"
+color = [37, 150, 255]
+ink_light = [3, 105, 161]
+ink_dark = [147, 213, 255]
+repo = "Gerbzz/SkyStrike"
+kind = "official"
+publisher = "PWDS"
+msi_publisher = "PWDS"
+bundle = "com.pwds.skystrike"
+site = "https://github.com/Gerbzz/SkyStrike"
+desktop_categories = ["Utility", "Accessibility"]
+startup_wm_class = "skystrike"
+
+[apps.details]
+headline = "Native Windows voice and vision desktop control powered by SkyProto."
+about = "SkyStrike combines DXGI dirty-rect capture, speculative UIA prefetching, RTX GPU local speech, click-through ink overlays, and safety-gated desktop automation."
+platforms = "Windows"
+
+[[apps.details.features]]
+title = "SkyProto real-time control"
+text = "4-lane QUIC/WebRTC transport, zero-copy local SHM IPC, and instant Escx2 kill switch."
