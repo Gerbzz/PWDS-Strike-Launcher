@@ -14,7 +14,9 @@ pub fn command(program: impl AsRef<std::ffi::OsStr>) -> Command {
     let mut cmd = Command::new(program);
     // The launcher's GitHub token is its own credential. Installed apps, including approved
     // community apps, have no business with it (audit: launcher #2).
-    cmd.env_remove(crate::http::GITHUB_TOKEN_ENV);
+    for var in crate::http::STRIKE_GITHUB_TOKEN_ENVS {
+        cmd.env_remove(var);
+    }
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;

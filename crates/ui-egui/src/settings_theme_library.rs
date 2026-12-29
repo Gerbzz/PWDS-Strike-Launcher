@@ -210,9 +210,9 @@ impl LauncherUi {
         // Announced as it changes: the keyboard is on the row, not on this line.
         let (text, ink) = match self.suite.library_notice() {
             Some(Err(error)) => (error.clone(), t.bad),
-            Some(Ok(LibraryDone::Deleted(_))) => (tl!("Deleted from your themes in every Craft app.").to_owned(), t.muted),
-            Some(Ok(LibraryDone::Renamed(_))) => (tl!("Renamed in every Craft app.").to_owned(), t.muted),
-            Some(Ok(LibraryDone::Added(_))) => (tl!("Added to the themes of every Craft app.").to_owned(), t.muted),
+            Some(Ok(LibraryDone::Deleted(_))) => (tl!("Deleted from your PWDS Strike themes.").to_owned(), t.muted),
+            Some(Ok(LibraryDone::Renamed(_))) => (tl!("Renamed across your PWDS Strike themes.").to_owned(), t.muted),
+            Some(Ok(LibraryDone::Added(_))) => (tl!("Added to your PWDS Strike themes.").to_owned(), t.muted),
             // The toast says where the file went.
             Some(Ok(LibraryDone::Exported(_))) => (String::new(), t.muted),
             None if busy => (tl!("Saving…").to_owned(), t.muted),
@@ -233,7 +233,7 @@ impl LauncherUi {
         // An open delete question wraps in the room beside its buttons, and the row grows to hold
         // every line, so a long name at a large text size never runs into the next row.
         let ask = matches!(open.as_ref(), Some(Open::Delete { id: asked }) if asked == id).then(|| {
-            let text = crate::i18n::fmt(tl!("Delete {name} from every Craft app? This cannot be undone."), &[("name", &theme.name)]);
+            let text = crate::i18n::fmt(tl!("Delete {name} from your PWDS Strike themes? This cannot be undone."), &[("name", &theme.name)]);
             egui::WidgetText::from(RichText::new(text).color(t.ink)).into_galley(ui, Some(egui::TextWrapMode::Wrap), room, egui::TextStyle::Body)
         });
         let height = ask.as_ref().map_or(0.0, |ask| ask.size().y + 2.0 * ASK_PAD).max(row_scaled(ui, ROW_H));
@@ -302,7 +302,7 @@ impl LauncherUi {
         let here = self.settings.theme_source == ThemeSource::Mine && self.settings.own_theme.as_deref() == Some(id);
         let state = match (self.theme_has_unsaved_changes(), everywhere, here) {
             (true, ..) => tl!("This theme has unsaved changes. Save or discard them in Customize."),
-            (false, true, _) => tl!("Shown in every Craft app"),
+            (false, true, _) => tl!("Shown across PWDS Strike apps"),
             (false, false, true) => tl!("Shown in the launcher"),
             (false, false, false) => tl!("Saved"),
         };
@@ -316,7 +316,7 @@ impl LauncherUi {
             let delete =
                 ui.add_enabled_ui(!busy && !everywhere, |ui| widgets::labelled_button(ui, tl!("Delete"), &label, Kind::Danger, BUTTON_W)).inner;
             take_focus(ui, id, Target::Delete, &delete);
-            let delete = delete.on_disabled_hover_text(tl!("Every Craft app shows this theme. Choose another in ThemeCraft first."));
+            let delete = delete.on_disabled_hover_text(tl!("This theme is currently active across the suite. Choose another theme first."));
             if delete.clicked() {
                 *open = Some(Open::Delete { id: id.to_owned() });
                 give_focus(ui, id, Target::Cancel);

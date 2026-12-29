@@ -44,20 +44,11 @@ pub(crate) struct WindowsPublisher<'a> {
     pub ekus: &'a [&'a str],
 }
 
-/// The Azure Trusted Signing (Microsoft ID Verified) identity every app's Windows Nightly is
-/// signed under, read from PhotoCraft v0.23.1's stable photocraft.exe (provenance in
-/// docs/nightly-signing.md). Infra confirmed all apps use this one identity, so it is not
-/// PhotoCraft's alone. Its leaf lasts three days and is renewed for each signing run, under
-/// rotating issuing CAs, so the pin is the verified subject, the identity's own EKU and the
-/// identity root. A timestamped signature stays valid after its leaf expires. Compiled into
-/// tests on every platform, so CI checks it everywhere; only Windows uses it to admit anything.
+/// PWDS Strike Launcher does not distribute signed Windows Nightly Developer Builds yet.
+/// Leaving `WINDOWS_PUBLISHER` as `None` ensures Windows builds never pin upstream ArtCraft's
+/// Authenticode certificate or expose a broken Nightly channel.
 #[cfg(any(windows, test))]
-pub(crate) const WINDOWS_PUBLISHER: Option<WindowsPublisher<'static>> = Some(WindowsPublisher {
-    subject: "CN=Learning Machines Inc, O=Learning Machines Inc, L=Atlanta, S=Georgia, C=US",
-    root: "CN=Microsoft Identity Verification Root Certificate Authority 2020, O=Microsoft Corporation, C=US",
-    root_sha256: "5367f20c7ade0e2bca790915056d086b720c33c1fa2a2661acf787e3292e1270",
-    ekus: &[CODE_SIGNING_EKU, "1.3.6.1.4.1.311.97.627281783.214399755.66947568.492752054"],
-});
+pub(crate) const WINDOWS_PUBLISHER: Option<WindowsPublisher<'static>> = None;
 
 /// Code Signing (id-kp-codeSigning).
 #[cfg(any(windows, test))]

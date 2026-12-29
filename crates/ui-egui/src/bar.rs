@@ -35,7 +35,7 @@ pub(crate) fn view_button(ui: &mut Ui, glyph: &str, current: &str, next: &str) -
         info.current_text_value = Some(current.to_string());
         info
     });
-    response.on_hover_text(format!("{current} → {next}"))
+    response.on_hover_text(format!("{current} (switch to {next})"))
 }
 
 /// Makes the dropdowns drawn in `ui` toolbar controls: the sunken fill, the same hairline as the

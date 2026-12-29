@@ -606,6 +606,13 @@ impl LauncherUi {
         }
     }
 
+    /// Marks the preview suite library as persistent so native preview captures do not render the
+    /// web-only ephemeral theme storage banner.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn preview_persists_themes(&mut self) {
+        self.suite.mark_kept();
+    }
+
     /// Select a documented visual-regression route in an isolated preview launcher.
     #[cfg(not(target_arch = "wasm32"))]
     pub fn preview_route(&mut self, ctx: &egui::Context, route: &str) -> Result<(), String> {
@@ -617,32 +624,53 @@ impl LauncherUi {
                 self.settings.view = if route.ends_with("view=list") { ViewMode::Table } else { ViewMode::Grid };
             }
             "/apps?origin=community" => self.origin_filter = Some(artcraft_launcher_core::catalog::AppKind::Community),
-            "/apps?search=txtur" => {
-                self.search = "txtur".into();
+            "/apps?search=txtur" | "/apps?search=strike" => {
+                self.search = if route.ends_with("strike") { "strike" } else { "txtur" }.into();
                 self.search_open = true;
+            }
+            "/apps?empty=1" => {
+                self.search = "zzzz-no-match".into();
+                self.search_open = false;
             }
             "/apps?popover=announcements" => {
                 self.bell_new = self.announcements.iter().filter(|n| !self.settings.read_notices.contains(&n.id)).map(|n| n.id.clone()).collect();
                 self.bell_open = true;
             }
-            "/apps?menu=photocraft" => {
-                ctx.data_mut(|d| d.insert_temp(egui::Id::unique("preview-menu"), "PhotoCraft".to_owned()));
+            "/apps?menu=photostrike" | "/apps?menu=photocraft" => {
+                ctx.data_mut(|d| d.insert_temp(egui::Id::unique("preview-menu"), "PhotoStrike".to_owned()));
             }
-            "/apps/photocraft/overview" | "/apps/photocraft/downloading" => {
+            "/apps/photostrike/overview"
+            | "/apps/photostrike/downloading"
+            | "/apps/photocraft/overview"
+            | "/apps/photocraft/downloading" => {
                 self.detail_catalog_navigation = false;
-                self.detail = Some("photocraft".into());
+                self.detail = Some("photostrike".into());
                 if route.ends_with("/downloading")
-                    && let Some(entry) = self.entry_mut("photocraft")
+                    && let Some(entry) = self.entry_mut("photostrike")
                 {
                     entry.job = Some(artcraft_launcher_core::protocol::JobPhase::Downloading { done: 127_926_272, total: 327_155_712 });
                 }
             }
-            "/settings/appearance" | "/settings/ai-agents" | "/settings/advanced?modal=nightly-opt-in" => {
+            "/settings/general"
+            | "/settings/updates"
+            | "/settings/appearance"
+            | "/settings/storage"
+            | "/settings/ai-agents"
+            | "/settings/advanced"
+            | "/settings/advanced?modal=nightly-opt-in" => {
                 self.dialog = Some(Dialog::Settings);
-                let category = if route.ends_with("appearance") {
+                let category = if route.ends_with("general") {
+                    Category::General
+                } else if route.ends_with("updates") {
+                    Category::Updates
+                } else if route.ends_with("appearance") {
                     Category::Appearance
+                } else if route.ends_with("storage") {
+                    Category::Storage
                 } else if route.ends_with("ai-agents") {
                     Category::Agents
+                } else if route.ends_with("advanced") {
+                    Category::Advanced
                 } else {
                     self.open_nightly_consent(egui::Id::unique("preview-nightly"));
                     Category::Advanced
@@ -1464,6 +1492,7 @@ impl LauncherUi {
         // becomes active next pass, so drawing with it in the pass that installed it would panic.
         set_current(drawable_lang(&self.settings.language, self.cjk_font));
         self.zoom_input(&ctx);
+        self.desktop_shortcuts_input(&ctx);
         if !self.on_customize() {
             self.customize_mode = None;
         }
@@ -1718,12 +1747,64 @@ impl LauncherUi {
         }
     }
 
+    /// Standard desktop keyboard accelerators (`Ctrl+,` Settings, `F5`/`Ctrl+R` Refresh,
+    /// `Ctrl+1` Apps, `Ctrl+2` Fonts). Guarded against text inputs and blocking modal dialogs.
+    fn desktop_shortcuts_input(&mut self, ctx: &egui::Context) {
+        if ctx.text_edit_focused() || self.nightly.consent_open || self.nightly.uninstall_open() {
+            return;
+        }
+        let blocking_dialog = self.dialog.as_ref().is_some_and(|d| !matches!(d, Dialog::Settings));
+        if blocking_dialog {
+            return;
+        }
+        if ctx.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::Comma)) {
+            if matches!(self.dialog, Some(Dialog::Settings)) {
+                self.dialog = None;
+            } else {
+                self.detail = None;
+                self.dialog = Some(Dialog::Settings);
+            }
+            return;
+        }
+        if self.detail.is_some() {
+            return;
+        }
+        if ctx.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::Num1)) {
+            self.open_header_page(Some(Page::Apps));
+            return;
+        }
+        #[cfg(not(target_arch = "wasm32"))]
+        if ctx.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::Num2)) {
+            self.open_header_page(Some(Page::Fonts));
+            return;
+        }
+        if self.dialog.is_none()
+            && !self.checking
+            && ctx.input_mut(|i| {
+                i.consume_key(egui::Modifiers::NONE, egui::Key::F5) || i.consume_key(egui::Modifiers::COMMAND, egui::Key::R)
+            })
+        {
+            self.check_now_from_ui();
+        }
+    }
+
     /// The cards or the table, and what ends a pin drag, inside the page's scroll area.
     fn apps_page_body(&mut self, ui: &mut egui::Ui, ids: &[&'static str]) {
         // Escape must run even when search/filter leaves no rows (grid/table skipped).
         self.clear_pin_drag_on_escape(ui);
         if ids.is_empty() {
-            crate::page_parts::empty(ui, tl!("No apps match"));
+            let filtered = !self.search.trim().is_empty() || self.settings.filter != Filter::All || self.origin_filter.is_some();
+            let helper = if filtered {
+                tl!("No PWDS Strike apps match your active search or filter.")
+            } else {
+                tl!("No apps are available in this view.")
+            };
+            if crate::page_parts::empty_with_action(ui, tl!("No apps match"), helper, filtered.then_some(tl!("Clear filters"))) {
+                self.search.clear();
+                self.search_open = false;
+                self.settings.filter = Filter::All;
+                self.origin_filter = None;
+            }
         } else {
             match self.settings.view {
                 ViewMode::Grid => self.grid(ui, ids),

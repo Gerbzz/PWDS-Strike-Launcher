@@ -48,7 +48,8 @@ pub(crate) fn choice_tile(
         (false, true) => (t.hover_on(t.sunken), t.ink_strong),
         (false, false) => (t.sunken, t.muted),
     };
-    ui.painter().rect_filled(rect, 0.0, fill);
+    let round = crate::theme_shape::corner(t.shape.panel, rect);
+    ui.painter().rect_filled(rect, round, fill);
     stage(ui, picture);
     let mut name = egui::text::LayoutJob::simple_singleline(label.to_owned(), egui::FontId::proportional(scaled(ui, 12.0)), ink);
     name.wrap = egui::text::TextWrapping::truncate_at_width((rect.width() - 12.0).max(0.0));
@@ -56,7 +57,7 @@ pub(crate) fn choice_tile(
     let at = rect.with_min_y(picture.bottom()).center() - name.size() / 2.0;
     ui.painter().galley(at, name, ink);
     let outline = if on { egui::Stroke::new(2.0, t.accent) } else { t.hairline() };
-    ui.painter().rect_stroke(rect, 0.0, outline, egui::StrokeKind::Inside);
+    ui.painter().rect_stroke(rect, round, outline, egui::StrokeKind::Inside);
     if resp.has_focus() {
         widgets::paint_focus_ring(ui, rect, t);
     }
@@ -133,7 +134,7 @@ impl LauncherUi {
         self.theme_cards(ui);
         section_heading(ui, tl!("Spacing"), tl!("In the whole launcher"));
         self.theme_spacing(ui);
-        section_heading(ui, tl!("Logo"), tl!("The ArtCraft logo in the header."));
+        section_heading(ui, tl!("Logo"), tl!("The PWDS Strike mark in the header."));
         self.theme_logo(ui);
     }
 
@@ -187,14 +188,10 @@ impl LauncherUi {
         self.draft_theme_layout(layout);
     }
 
-    /// The theme's logo: the style the header draws.
+    /// The theme's logo: rendered directly on the canvas so bordered logo tiles never nest inside a card.
     fn theme_logo(&mut self, ui: &mut Ui) {
         let mut layout = self.theme_layout_shown();
-        rows_card(ui, |ui| {
-            ui.add_space(crate::settings_dialog::ROW_PAD);
-            logo_grid(ui, &mut layout.logo);
-            ui.add_space(crate::settings_dialog::ROW_PAD);
-        });
+        logo_grid(ui, &mut layout.logo);
         self.draft_theme_layout(layout);
     }
 }

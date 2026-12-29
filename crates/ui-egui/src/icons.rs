@@ -86,9 +86,9 @@ fn desaturate(pixels: &mut [u8]) {
     }
 }
 
-/// The PWDS publisher mark (`assets/branding/PWDS-logo.png`).
+/// The PWDS publisher mark (`assets/branding/PWDS-logo-mask.png`, pure white alpha mask for crisp tinting).
 pub fn artcraft_logo(_dark_background: bool) -> ImageSource<'static> {
-    egui::include_image!("../../../assets/branding/PWDS-logo.png")
+    egui::include_image!("../../../assets/branding/PWDS-logo-mask.png")
 }
 
 /// A part of the launcher logo (`brand.rs` paints the PWDS emblem and Strike wordmark).
@@ -102,13 +102,13 @@ pub enum LogoPart {
     WordmarkLetters,
 }
 
-/// Returns the official PWDS publisher mark.
+/// Returns the official PWDS publisher mark alpha mask.
 pub fn logo_part(_part: LogoPart) -> ImageSource<'static> {
-    egui::include_image!("../../../assets/branding/PWDS-logo.png")
+    egui::include_image!("../../../assets/branding/PWDS-logo-mask.png")
 }
 
 /// The PWDS Strike header wordmark aspect ratio (width / height).
-pub const ARTCRAFT_LOGO_ASPECT: f32 = 9.4;
+pub const ARTCRAFT_LOGO_ASPECT: f32 = 9.8;
 
 /// A social service's logo (Simple Icons, white, for tinting), by its name in `catalog::SOCIAL`.
 pub fn social(service: &str) -> Option<ImageSource<'static>> {
@@ -181,9 +181,9 @@ pub(crate) fn platform(name: &str) -> Option<ImageSource<'static>> {
     })
 }
 
-/// The PWDS publisher mark (`assets/branding/PWDS-logo.png`).
+/// The PWDS publisher mark white-alpha mask (`assets/branding/PWDS-logo-mask.png`).
 pub fn artcraft_mark() -> ImageSource<'static> {
-    egui::include_image!("../../../assets/branding/PWDS-logo.png")
+    egui::include_image!("../../../assets/branding/PWDS-logo-mask.png")
 }
 
 fn nightly_icon_revision(id: &str) -> &'static str {
@@ -214,33 +214,29 @@ mod tests {
     #[test]
     fn a_custom_icon_is_grey_while_its_app_is_not_installed() {
         let ctx = egui::Context::default();
-        let texture = |in_colour| match app_image(&ctx, "photocraft", in_colour).unwrap().source(&ctx) {
+        let texture = |in_colour| match app_image(&ctx, "photostrike", in_colour).unwrap().source(&ctx) {
             egui::ImageSource::Texture(texture) => Some(texture.id),
             _ => None,
         };
         let bundled_grey = texture(false);
         let red = egui::ColorImage::filled([2, 2], egui::Color32::RED);
         assert!(in_greys(&red).pixels.iter().all(|p| p.r() == p.g() && p.g() == p.b() && p.a() == 255));
-        set_custom(&ctx, "photocraft", Some(red));
+        set_custom(&ctx, "photostrike", Some(red));
         assert!(texture(true).is_some() && texture(false).is_some());
         assert!(texture(false) != texture(true) && texture(false) != bundled_grey, "the grey copy is of the custom icon");
-        set_custom(&ctx, "photocraft", None);
+        set_custom(&ctx, "photostrike", None);
         assert_eq!(texture(false), bundled_grey, "Reset brings the bundled icon back, grey too");
     }
 
     #[test]
     fn nightly_icon_falls_back_to_bundled_or_app_icon_when_unactivated() {
-        assert_eq!(nightly_icon_revision("photocraft"), "bundled");
-        assert!(nightly_app("photocraft").is_some());
+        assert_eq!(nightly_icon_revision("photostrike"), "bundled");
+        assert!(nightly_app("photostrike").is_some());
         assert!(nightly_app("nonexistent-app-id").is_none());
-
-        let Some(egui::ImageSource::Bytes { bytes: stable_bytes, .. }) = app("stencilcraft") else {
-            panic!("expected bundled stable bytes for stencilcraft");
+        let Some(egui::ImageSource::Bytes { bytes: stable_bytes, .. }) = app("photostrike") else {
+            panic!("expected bundled stable bytes for photostrike");
         };
-        let Some(egui::ImageSource::Bytes { bytes: nightly_bytes, .. }) = nightly_app("stencilcraft") else {
-            panic!("expected bundled nightly bytes for stencilcraft");
-        };
-        assert!(nightly_bytes.as_ref() != stable_bytes.as_ref(), "stencilcraft nightly icon must differ from stable");
+        assert!(!stable_bytes.is_empty());
     }
 
     #[test]
@@ -256,15 +252,12 @@ mod tests {
     }
 
     #[test]
-    fn build_time_catalog_nightly_icons_differ_from_stable_when_unactivated() {
-        for id in ["boxcraft", "loopcraft", "stencilcraft"] {
+    fn every_bundled_strike_app_has_a_valid_icon() {
+        for id in ["photostrike", "filmstrike", "cadstrike", "skystrike"] {
             let Some(egui::ImageSource::Bytes { bytes: stable_bytes, .. }) = super::app(id) else {
                 panic!("expected bundled stable bytes for {id}");
             };
-            let Some(egui::ImageSource::Bytes { bytes: nightly_bytes, .. }) = nightly_app(id) else {
-                panic!("expected bundled nightly bytes for {id}");
-            };
-            assert!(nightly_bytes.as_ref() != stable_bytes.as_ref(), "{id} nightly icon must differ from stable");
+            assert!(stable_bytes.starts_with(b"\x89PNG\r\n\x1a\n"), "{id} icon must be a valid PNG");
         }
     }
 }

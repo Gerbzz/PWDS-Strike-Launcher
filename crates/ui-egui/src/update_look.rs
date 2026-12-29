@@ -54,7 +54,7 @@ fn label_on(fill: Color32, t: &Tokens) -> Color32 {
 /// else the theme's strong line, or black, white or the grey between them. `on` is one surface, or
 /// one as a card's colour hover can shift it, so one of these always stands out from all of it.
 fn edge_on(fill: Color32, t: &Tokens, on: &[Color32]) -> Color32 {
-    let edges = [fill, t.line_strong, Color32::WHITE, Color32::BLACK, Color32::from_gray(0x76)];
+    let edges = [fill, t.line_strong, t.accent_ink, Color32::WHITE, Color32::BLACK, Color32::from_gray(0x76)];
     edges.into_iter().find(|edge| least_contrast(*edge, on) >= 3.0).unwrap_or(fill)
 }
 

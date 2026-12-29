@@ -41,7 +41,7 @@ impl LauncherUi {
         let t = Tokens::get(ui.ctx());
         let agents = self.mcp_agents.clone();
         if !agents.gateway_found {
-            note(ui, tl!("The Craft gateway (craft-ai-mcp) is not installed beside the launcher."));
+            note(ui, tl!("The PWDS Strike MCP gateway (craft-ai-mcp) is not installed beside the launcher."));
             ui.add_space(8.0);
             // Without the gateway there is nothing to turn on; a switch already on can go off.
             if !agents.enabled {
@@ -51,9 +51,9 @@ impl LauncherUi {
         rows_card(ui, |ui| {
             let mut on = agents.enabled;
             let helper = tl!(
-                "While this is on, AI apps that use MCP, such as Claude, Cursor or LM Studio, can work with every installed Craft app through one entry. While it is off, no MCP client can reach them, and the entries added here are removed."
+                "While this is on, AI apps that use MCP, such as Claude, Cursor or LM Studio, can work with every installed PWDS Strike app through one entry. While it is off, no MCP client can reach them, and the entries added here are removed."
             );
-            if switch_row(ui, &mut on, tl!("Allow MCP connections to Craft apps"), helper).changed() {
+            if switch_row(ui, &mut on, tl!("Allow MCP connections to PWDS Strike apps"), helper).changed() {
                 self.act_command(Command::McpSetAgents { enabled: on });
             }
         });
@@ -64,7 +64,7 @@ impl LauncherUi {
         ui.horizontal(|ui| {
             ui.label(widgets::heading(tl!("MCP clients"), crate::settings_dialog::scaled(ui, 15.0), t.ink));
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                let help = tl!("Adds the Craft apps to that client. Restart the client afterwards.");
+                let help = tl!("Adds the PWDS Strike apps to that client. Restart the client afterwards.");
                 ui.add(egui::Label::new(RichText::new(help).size(crate::settings_dialog::scaled(ui, 12.0)).color(t.muted)).truncate());
             });
         });
@@ -148,7 +148,7 @@ impl LauncherUi {
                 ui,
                 &fmt(
                     tl!(
-                        "{client} loads its MCP servers only when it starts, so the Craft apps appear after a restart. Restarting closes {client}, including a reply it is still writing."
+                        "{client} loads its MCP servers only when it starts, so the PWDS Strike apps appear after a restart. Restarting closes {client}, including a reply it is still writing."
                     ),
                     &name,
                 ),
@@ -176,7 +176,7 @@ impl LauncherUi {
                     ui.ctx().copy_text(snippet);
                 }
             } else {
-                note(ui, tl!("The configuration shows here while the Craft gateway is installed."));
+                note(ui, tl!("The configuration shows here while the PWDS Strike MCP gateway is installed."));
             }
         });
     }

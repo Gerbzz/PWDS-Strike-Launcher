@@ -83,12 +83,15 @@ impl FontGrid {
                     let mut card = ui.new_child(UiBuilder::new().id_salt(("font-preview", &item.family, &item.source)).max_rect(rect.shrink(20.0)));
                     // The fixed parts hang from the card's bottom edge; the specimen has the rest.
                     let rule = rect.bottom() - FOOT;
-                    let preview = Rect::from_min_max(rect.min + vec2(18.0, 0.0), pos2(rect.right() - 54.0, rule));
+                    let preview = Rect::from_min_max(rect.min + vec2(18.0, 0.0), pos2(rect.right() - 62.0, rule));
                     cell(&mut card, preview, Layout::left_to_right(Align::Center), "specimen", |ui| {
+                        let max_w = (preview.width() - 6.0).max(40.0);
+                        ui.set_max_width(max_w);
                         let mut specimen =
                             egui::text::LayoutJob::simple_singleline(sample.to_owned(), egui::FontId::new(f32::from(settings.size), family), t.ink);
-                        specimen.wrap = egui::text::TextWrapping::truncate_at_width(preview.width());
-                        ui.add(egui::Label::new(specimen)).on_hover_text(sample);
+                        specimen.wrap = egui::text::TextWrapping::truncate_at_width(max_w);
+                        specimen.wrap.overflow_character = Some('…');
+                        ui.add(egui::Label::new(specimen).truncate()).on_hover_text(sample);
                     });
                     let star = Rect::from_min_size(rect.right_top() + vec2(-45.0, 11.0), egui::Vec2::splat(32.0));
                     Self::favourite(&mut card, star, &item, settings, &t);

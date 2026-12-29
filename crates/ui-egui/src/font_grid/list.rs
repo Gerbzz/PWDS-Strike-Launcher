@@ -91,14 +91,32 @@ pub(super) fn cell<R>(ui: &mut Ui, rect: Rect, layout: Layout, salt: impl std::h
 }
 
 impl FontGrid {
-    /// The favourite star at `rect`, lit while the family is a favourite.
+    /// The favourite star at `rect`, subtly tinted with a filled star while active.
     pub(super) fn favourite(ui: &mut Ui, rect: Rect, item: &LibraryFamily, settings: &mut FontSettings, t: &Tokens) {
-        let Some(star) = crate::icons::glyph("star") else { return };
         let active = settings.favourites.contains(&item.family);
-        let tint = if active { t.accent_ink } else { t.muted };
-        let button = egui::Button::image(egui::Image::new(star).fit_to_exact_size(egui::Vec2::splat(18.0)).tint(tint)).selected(active);
-        let response = ui.put(rect, button).accessible_name(format!("{} · {}", tl!("Favorites"), item.family));
-        if response.clicked() {
+        let glyph_name = if active { "star-filled" } else { "star" };
+        let Some(star) = crate::icons::glyph(glyph_name) else { return };
+        let response = ui.interact(rect, ui.scope_id().with(("font-favourite", &item.family, &item.source)), egui::Sense::click());
+        let hovered = response.hovered();
+        let (fill, border, tint) = if active {
+            (
+                if hovered { t.hover_on(t.table_update) } else { t.table_update },
+                t.table_update_border,
+                t.accent_ink,
+            )
+        } else if hovered {
+            (t.hover_on(t.control), t.hover_border, t.ink_strong)
+        } else {
+            (t.sunken, t.line, t.muted)
+        };
+        let round = crate::theme_shape::corner(t.shape.control, rect);
+        ui.painter().rect(rect, round, fill, egui::Stroke::new(1.0, border), egui::StrokeKind::Inside);
+        let icon_rect = Rect::from_center_size(rect.center(), egui::Vec2::splat(16.0));
+        egui::Image::new(star).tint(tint).paint_at(ui, icon_rect);
+        widgets::paint_focus(ui, &response, t);
+        let label = format!("{} · {}", tl!("Favorites"), item.family);
+        response.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, active, &label));
+        if response.on_hover_text(&label).on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
             if active {
                 settings.favourites.remove(&item.family);
             } else {

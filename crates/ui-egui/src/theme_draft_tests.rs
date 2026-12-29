@@ -115,8 +115,10 @@ fn suite_default_for_the_launcher() -> ThemeDef {
 #[test]
 fn corners_and_edges_reach_a_launcher_with_its_own_shape() {
     let theme = suite_default_for_the_launcher();
-    assert_eq!(Corners::of(&theme), Some(Corners::Square), "the launcher draws the suite default square");
-    let edited = Corners::Rounded.apply(&theme).and_then(|t| Edges::Bevel.apply(&t)).unwrap_or_else(|error| panic!("{error}"));
+    assert_eq!(Corners::of(&theme), Some(Corners::Rounded), "the launcher draws the Modern theme with precision rounded corners");
+    let squared = Corners::Square.apply(&theme).unwrap_or_else(|error| panic!("{error}"));
+    assert_eq!(Corners::of(&squared), Some(Corners::Square));
+    let edited = Corners::Rounded.apply(&squared).and_then(|t| Edges::Bevel.apply(&t)).unwrap_or_else(|error| panic!("{error}"));
     assert_eq!((Corners::of(&edited), Edges::of(&edited)), (Some(Corners::Rounded), Edges::Bevel));
     for app in [launcher(), None] {
         let shape = craft_theme::resolve(&edited, standard(Mode::Dark), app.as_ref()).tokens.shape;

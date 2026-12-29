@@ -181,7 +181,7 @@ pub(crate) fn header_height(_ctx: &egui::Context) -> f32 {
 }
 
 /// Height of the footer bar.
-pub(crate) const FOOTER_H: f32 = 34.0;
+pub(crate) const FOOTER_H: f32 = 38.0;
 
 /// Room macOS's traffic lights take at the left of the header.
 const TRAFFIC_LIGHTS_W: f32 = 72.0;
@@ -267,7 +267,8 @@ impl LauncherUi {
         };
         let utility = 40.0;
         let win_gap = 8.0 + 8.0 * ramp;
-        let utility_w = 36.0 * 2.0 - widgets::JOINED_OVERLAP;
+        let has_bell = !self.announcements.is_empty();
+        let utility_w = if has_bell { 36.0 * 2.0 - widgets::JOINED_OVERLAP } else { 36.0 };
         let right_w = right_inset + utility_w + if bar == TitleBar::Custom { widgets::window_buttons_width() + win_gap } else { 0.0 };
         let mac_w = if bar == TitleBar::MacOs { TRAFFIC_LIGHTS_W } else { 0.0 };
         // The logo's inset and the brand column grow with `ramp` to the wide layout's 40 and 258.
@@ -315,7 +316,9 @@ impl LauncherUi {
                 if widgets::nav_icon_joined(ui, crate::icons::settings(), tl!("Settings"), utility, false, false, in_settings).clicked() {
                     self.dialog = Some(Dialog::Settings);
                 }
-                self.bell(ui, utility);
+                if has_bell {
+                    self.bell(ui, utility);
+                }
                 ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
                     if ui.available_width() + 0.5 < tabs_w {
                         self.header_page_menu(ui, &choices);
@@ -356,11 +359,35 @@ impl LauncherUi {
     }
 
     fn origin_tabs(&mut self, ui: &mut Ui) {
-        if !self.settings.hide_community_apps {
-            let options = [(None, tl!("All apps")), (Some(AppKind::Official), "PWDS Strike"), (Some(AppKind::Community), tl!("Community"))];
-            let cells = options.map(|(kind, label)| (kind, widgets::Cell { label, tip: label, count: None }));
-            let sizes = if ui.available_width() >= 680.0 { [96.0, 80.0, 136.0] } else { [0.0; 3] }.map(|width| vec2(width, crate::bar::h(ui)));
-            widgets::cells_with_focus(ui, &mut self.origin_filter, &cells, 0.0, false, &sizes);
+        let has_community = self.entries.iter().any(|entry| entry.app.kind == AppKind::Community);
+        if has_community {
+            if !self.settings.hide_community_apps {
+                let options = [(None, tl!("All apps")), (Some(AppKind::Official), "PWDS Strike"), (Some(AppKind::Community), tl!("Community"))];
+                let cells = options.map(|(kind, label)| (kind, widgets::Cell { label, tip: label, count: None }));
+                let sizes = if ui.available_width() >= 680.0 { [96.0, 80.0, 136.0] } else { [0.0; 3] }.map(|width| vec2(width, crate::bar::h(ui)));
+                widgets::cells_with_focus(ui, &mut self.origin_filter, &cells, 0.0, false, &sizes);
+            }
+            return;
+        }
+        // All 27 PWDS Strike Suite apps are first-party official apps: replace the dead Community
+        // split with live status filter tabs (All / Installed / Updates / Available) with counts.
+        self.origin_filter = None;
+        let t = Tokens::get(ui.ctx());
+        let total = self.entries.iter().filter(|e| self.in_filter(e, Filter::All)).count();
+        let installed = self.entries.iter().filter(|e| self.in_filter(e, Filter::Installed)).count();
+        let updates = self.entries.iter().filter(|e| self.in_filter(e, Filter::Updates)).count();
+        let available = self.entries.iter().filter(|e| self.in_filter(e, Filter::NotInstalled)).count();
+        let mut active = if self.settings.filter == Filter::Hidden { Filter::All } else { self.settings.filter };
+        let cells = [
+            (Filter::All, widgets::Cell { label: tl!("All"), tip: tl!("All PWDS Strike apps"), count: Some((total, None)) }),
+            (Filter::Installed, widgets::Cell { label: tl!("Installed"), tip: tl!("Installed apps"), count: Some((installed, None)) }),
+            (Filter::Updates, widgets::Cell { label: tl!("Updates"), tip: tl!("Apps with updates ready"), count: Some((updates, Some(t.accent_ink))) }),
+            (Filter::NotInstalled, widgets::Cell { label: tl!("Available"), tip: tl!("Apps not yet installed"), count: Some((available, None)) }),
+        ];
+        let h = crate::bar::h(ui);
+        let sizes = [vec2(0.0, h); 4];
+        if widgets::cells_with_focus(ui, &mut active, &cells, 0.0, false, &sizes) {
+            self.settings.filter = active;
         }
     }
 
@@ -1225,7 +1252,7 @@ impl LauncherUi {
             tip: fmt(tl!("PWDS on {name}"), &[("name", name)]),
             url,
         }));
-        let icon = 13.0;
+        let icon = 15.0;
         let spacing = ui.spacing().item_spacing.x;
         if self.nightly.active {
             return ui
@@ -1289,10 +1316,11 @@ impl LauncherUi {
                 let notice_w = notice.as_ref().map_or(0.0, |(_, _, w)| *w);
                 widgets::hud_elided(ui, &status, t.faint, (avail - notice_w).max(avail * 0.3));
                 if let Some((shown, full, _)) = notice {
-                    let resp = ui.add(egui::Label::new(text(&shown)).truncate());
-                    if let Some(full) = full {
-                        resp.on_hover_text(full);
-                    }
+                    let tip = format!(
+                        "{} Set a GITHUB_TOKEN environment variable to increase the GitHub API limit from 60 to 5,000 checks per hour.",
+                        full.as_deref().unwrap_or(shown.trim_start_matches("· "))
+                    );
+                    ui.add(egui::Label::new(text(&shown)).truncate()).on_hover_text(tip);
                 }
             });
         });
@@ -1310,10 +1338,11 @@ impl LauncherUi {
         // It ends the last section after Pinned.
         let bridge = self.flags.extensions && self.origin_filter == Some(AppKind::Community) && self.search.is_empty();
         let t = Tokens::get(ui.ctx());
+        let show_installed_heading = !installed.is_empty() && (!missing.is_empty() || !pinned.is_empty());
         let sections = [
             (Some(tl!("Pinned")), pinned, false),
-            (None, installed, bridge && missing.is_empty()),
-            (Some(tl!("Not installed")), missing, bridge && !missing.is_empty()),
+            (show_installed_heading.then_some(tl!("Installed")), installed, bridge && missing.is_empty()),
+            (Some(tl!("Available to install")), missing, bridge && !missing.is_empty()),
         ];
         let mut first = true;
         for (heading, ids, bridge) in sections {
@@ -1325,7 +1354,7 @@ impl LauncherUi {
             }
             first = false;
             if let Some(heading) = heading {
-                widgets::hud(ui, heading, t.muted);
+                Self::section_header(ui, heading, ids.len(), &t);
                 ui.add_space(12.0);
             }
             self.grid_block(ui, ids, bridge);
@@ -1641,20 +1670,38 @@ impl LauncherUi {
 
     // ---- table ---------------------------------------------------------------------------
 
-    /// One table, installed or not, in the order `visible_ids` gives (Jeremy, 03/12: no separate
-    /// "Not installed" section; clickable data headers choose the order). With "Group apps not
-    /// installed" on, those apps follow in a second table under their own heading, as in the grid.
+    /// Clean typographic section header with count and subtle trailing divider.
+    fn section_header(ui: &mut Ui, title: &str, count: usize, t: &Tokens) {
+        ui.horizontal(|ui| {
+            ui.spacing_mut().item_spacing.x = 8.0;
+            ui.label(widgets::heading(title, 14.0, t.ink_strong));
+            ui.label(RichText::new(count.to_string()).size(12.0).family(theme::medium()).color(t.muted));
+            ui.add_space(4.0);
+            let avail = ui.available_width();
+            if avail > 24.0 {
+                let (rect, _) = ui.allocate_exact_size(vec2(avail, 16.0), Sense::hover());
+                ui.painter().hline(rect.x_range(), rect.center().y, Stroke::new(1.0, t.table_divider));
+            }
+        });
+    }
+
+    /// One table, installed or not, in the order `visible_ids` gives. With "Group apps not
+    /// installed" on (default), installed apps and available apps render in clean separated groups.
     pub(crate) fn table(&mut self, ui: &mut Ui, ids: &[&'static str]) {
+        let t = Tokens::get(ui.ctx());
         let [pinned, installed, missing] = self.catalog_sections(ids);
         let top = &ids[..pinned.len() + installed.len()];
+        if !top.is_empty() && !missing.is_empty() {
+            Self::section_header(ui, tl!("Installed"), top.len(), &t);
+            ui.add_space(10.0);
+        }
         self.catalog_table(ui, ids, top, "table-section");
         if !missing.is_empty() {
             if !top.is_empty() {
-                // The grid's gap between sections, less the space the table above ends with.
-                ui.add_space(28.0 - 7.0);
+                ui.add_space(24.0 - 7.0);
             }
-            widgets::hud(ui, tl!("Not installed"), Tokens::get(ui.ctx()).muted);
-            ui.add_space(12.0);
+            Self::section_header(ui, tl!("Available to install"), missing.len(), &t);
+            ui.add_space(10.0);
             self.catalog_table(ui, ids, missing, "table-section-not-installed");
         }
     }

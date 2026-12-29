@@ -91,7 +91,7 @@ impl Extensions {
         if apps.is_empty() {
             return;
         }
-        heading(ui, t, tl!("Browse by Craft app"));
+        heading(ui, t, tl!("Browse by Strike app"));
         ui.horizontal_wrapped(|ui| {
             ui.spacing_mut().item_spacing = egui::vec2(16.0, 12.0);
             let width = tile_width(ui, apps.len().min(MOST));

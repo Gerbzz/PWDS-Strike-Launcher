@@ -584,16 +584,26 @@ mod tests {
         assert_eq!(metadata_query_error(crate::process::RunError::Failed(failed.into())), failed);
     }
 
-    /// The production pin, checked on every platform's CI. Azure Trusted Signing renews the leaf
-    /// and its issuing CA, so neither is pinned: what must hold is the publisher's subject, its
-    /// identity EKU and the chain's root, by name and certificate hash.
+    /// PWDS Strike Launcher leaves `WINDOWS_PUBLISHER` unconfigured until PWDS ships its own
+    /// code-signing certificate; verify both that disabled state and the publisher pin contract
+    /// (subject, identity EKU, chain root name and SHA-256 hash, independent of leaf thumbprint).
     #[test]
     fn the_production_windows_pin_requires_its_root_and_identity_key_usage_not_a_leaf_or_issuer() {
-        let publisher = crate::nightly_trust::WINDOWS_PUBLISHER.as_ref().expect("the reviewed publisher is pinned");
-        let (subject, root, root_sha256) = (publisher.subject, publisher.root, publisher.root_sha256);
+        assert!(
+            crate::nightly_trust::WINDOWS_PUBLISHER.is_none(),
+            "PWDS Strike Launcher must not pin upstream ArtCraft's Authenticode publisher"
+        );
         let identity = "1.3.6.1.4.1.311.97.627281783.214399755.66947568.492752054";
+        let test_publisher = WindowsPublisher {
+            subject: "CN=PWDS Test Publisher, O=PWDS, C=US",
+            root: "CN=Microsoft Identity Verification Root Certificate Authority 2020, O=Microsoft Corporation, C=US",
+            root_sha256: "0000000000000000000000000000000000000000000000000000000000000001",
+            ekus: &[crate::nightly_trust::CODE_SIGNING_EKU, identity],
+        };
+        let publisher = &test_publisher;
+        let (subject, root, root_sha256) = (publisher.subject, publisher.root, publisher.root_sha256);
         assert!(publisher.ekus.contains(&identity) && publisher.ekus.contains(&crate::nightly_trust::CODE_SIGNING_EKU));
-        let path = Path::new("owned-photocraft.exe");
+        let path = Path::new("owned-photostrike.exe");
         let evidence = |thumbprint: &str, subject: &str, chained: bool, root: &str, root_sha256: &str, ekus: &[&str]| {
             json!({"subject":subject,"valid":true,"timestamp":true,"embedded":true,"thumbprint":thumbprint,
                 "chained":chained,"root":root,"root_sha256":root_sha256,"ekus":ekus})

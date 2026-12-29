@@ -73,7 +73,7 @@ impl ThemeLayout {
         card_gap_pct: 100,
         card_colour_hover: false,
         card_minimal: false,
-        update_look: UpdateLook::Outlined,
+        update_look: UpdateLook::Solid(Some([0xce, 0x48, 0x11])),
         update_light: None,
         logo: LogoStyle::AccentA,
         spacing_pct: 100,
@@ -586,7 +586,7 @@ mod tests {
         let mut s: Settings = serde_json::from_str(old).unwrap();
         s.sync_theme_layout(true);
         assert!(s.update_look.is_solid());
-        assert!(!s.theme_layout_of(ThemeSource::Mine, Some("user.other")).update_look.is_solid());
+        assert_eq!(s.theme_layout_of(ThemeSource::Mine, Some("user.other")).update_look, ThemeLayout::MODERN.update_look);
         s.save_theme_layout("user.classic-copy", ThemeLayout { update_look: UpdateLook::Outlined, ..ThemeLayout::of(&s) });
         let mut again: Settings = serde_json::from_str(&serde_json::to_string(&s).unwrap()).unwrap();
         again.sync_theme_layout(true);

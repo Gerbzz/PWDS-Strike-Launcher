@@ -21,7 +21,7 @@ impl LauncherUi {
         let mut failure = None;
         rows_card(ui, |ui| {
             let mut allowed = self.fonts.downloads_allowed(now);
-            let help = tl!("Fonts download from their sources only when you install one. Every Craft app shares this setting.");
+            let help = tl!("Fonts download from their sources only when you install one. Shared across PWDS Strike apps.");
             if switch_row(ui, &mut allowed, tl!("Allow font downloads"), help).changed()
                 && let Err(e) = self.fonts.set_downloads_allowed(allowed)
             {
@@ -33,7 +33,7 @@ impl LauncherUi {
                 let help = tl!(
                     "Off: installing also copies fonts to your system's fonts folder, for all apps. Fonts already installed keep their own setting."
                 );
-                if switch_row(ui, &mut only, tl!("Keep fonts in Craft apps only"), help).changed()
+                if switch_row(ui, &mut only, tl!("Keep fonts in PWDS Strike apps only"), help).changed()
                     && let Err(e) = self.fonts.set_craft_apps_only(only)
                 {
                     failure = Some(fmt(tl!("Couldn't change where new fonts go: {e}"), &[("e", &e)]));
@@ -63,7 +63,7 @@ impl LauncherUi {
             };
             folder(ui, tl!("Shared folder"), path);
             ui.add_space(4.0);
-            note(ui, tl!("Every Craft app reads its fonts from this folder."));
+            note(ui, tl!("Every PWDS Strike app reads its fonts from this folder."));
             ui.add_space(10.0);
             if widgets::button(ui, tl!("Open fonts folder"), Kind::Secondary, ui.available_width()).clicked()
                 && let Err(e) = host.open_storage_folder(StorageFolder::Fonts, None)

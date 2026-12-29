@@ -91,7 +91,7 @@ impl LauncherUi {
 
         section_heading(ui, tl!("Launcher"), "");
         rows_card(ui, |ui| {
-            let name = format!("ArtCraft Launcher {}", env!("CARGO_PKG_VERSION"));
+            let name = format!("PWDS Strike Launcher {}", env!("CARGO_PKG_VERSION"));
             let status = self.launcher_check_status();
             setting_row(ui, &name, &status, |ui, _| {
                 let busy = self.checking;
@@ -99,11 +99,23 @@ impl LauncherUi {
                     self.act_command(Command::CheckForUpdates { force: true });
                 }
             });
-            if self.caps.manage_apps {
+            if self.caps.manage_apps && self.caps.self_update {
                 setting_row(ui, tl!("Launcher version"), tl!("Stay on the newest version, or keep one you choose."), |ui, label| {
                     self.version_combo(ui, LAUNCHER_ID, &LAUNCHER, CONTROL_W, label);
                     self.version_lock(ui, LAUNCHER_ID);
                 });
+            } else {
+                setting_row(
+                    ui,
+                    tl!("Launcher releases"),
+                    tl!("Download Windows MSI or portable ZIP builds from GitHub Releases."),
+                    |ui, _| {
+                        let url = LAUNCHER.releases_url();
+                        if widgets::button(ui, tl!("View releases"), Kind::Secondary, 0.0).on_hover_text(url.as_str()).clicked() {
+                            widgets::open_external_link(ui.ctx(), &url);
+                        }
+                    },
+                );
             }
         });
         self.launcher_version_notes(ui);

@@ -644,8 +644,13 @@ impl FontGrid {
             // are unmarked: a font that is installed and in no index joins the list with the marks.
             if !self.warm() {
                 crate::page_parts::loading(ui);
-            } else {
-                crate::page_parts::empty(ui, tl!("No fonts found"));
+            } else if crate::page_parts::empty_with_action(
+                ui,
+                tl!("No fonts found"),
+                if filtered { tl!("No font families match your active search or filters.") } else { tl!("No font families are available yet.") },
+                filtered.then_some(tl!("Clear filters")),
+            ) {
+                self.reset_filters();
             }
             return;
         }

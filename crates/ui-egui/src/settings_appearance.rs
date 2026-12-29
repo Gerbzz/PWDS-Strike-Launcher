@@ -173,7 +173,7 @@ impl LauncherUi {
     /// The card beside App icons, above the live preview: which apps take a custom icon.
     pub(crate) fn settings_app_icons_card(&mut self, ui: &mut Ui) {
         context_card(ui, tl!("Custom app icons"), 0.0, |ui| {
-            note(ui, tl!("ArtCraft apps only · Community apps keep their own icons"));
+            note(ui, tl!("Replace any PWDS Strike app icon in the launcher and desktop shortcuts."));
         });
     }
 

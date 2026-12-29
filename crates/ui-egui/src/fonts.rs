@@ -26,9 +26,10 @@ const CATALOG_WATCH: Duration = Duration::from_secs(2);
 /// come first.
 const WARM_UP_AFTER_SECS: f64 = 2.0;
 
-/// The suite's font preview server, used while neither `CRAFT_FONT_PREVIEW_URL` nor the user sets
-/// one. The store keeps it as the host's default and never saves it as the user's choice.
-const DEFAULT_PREVIEW_SERVICE: &str = "https://fonts.artcraft.build";
+/// Optional host default font preview server; left empty in PWDS Strike Launcher so no upstream
+/// third-party preview endpoint is contacted unless explicitly configured via `CRAFT_FONT_PREVIEW_URL`
+/// or entered in Settings > Fonts.
+const DEFAULT_PREVIEW_SERVICE: &str = "";
 
 /// The preview settings in Settings, as shown and typed.
 struct PreviewField {
@@ -253,7 +254,8 @@ pub(crate) struct FontsTab {
 /// The launcher's defaults for the shared store: previews from the default server, and downloads
 /// allowed. Neither is saved, so a choice the user made, in this app or another, still wins.
 fn with_launcher_defaults(store: SuiteStore) -> SuiteStore {
-    store.with_default_preview_service(DEFAULT_PREVIEW_SERVICE).with_default_network(craft_font_store::Network::On)
+    let store = if DEFAULT_PREVIEW_SERVICE.is_empty() { store } else { store.with_default_preview_service(DEFAULT_PREVIEW_SERVICE) };
+    store.with_default_network(craft_font_store::Network::On)
 }
 
 impl FontsTab {
@@ -400,11 +402,11 @@ impl FontsTab {
         let Some(field) = self.preview.as_mut() else { return };
         let from_env = field.source == PreviewServiceSource::Env;
         let mut lost_focus = false;
-        let help = tl!("Empty uses the default server. Installs try it first.");
+        let help = tl!("Optional custom font preview endpoint. Leave empty to use local previews only.");
         setting_row(ui, tl!("Font preview server"), help, |ui, label| {
             let width = ui.available_width().min(340.0);
-            let edit = egui::TextEdit::singleline(&mut field.text).id(id).hint_text(tl!("Default")).desired_width(width);
-            let response = ui.add_enabled(!from_env, edit).labelled_by(label).on_hover_text(DEFAULT_PREVIEW_SERVICE);
+            let edit = egui::TextEdit::singleline(&mut field.text).id(id).hint_text(tl!("None (local only)")).desired_width(width);
+            let response = ui.add_enabled(!from_env, edit).labelled_by(label);
             if response.changed() {
                 field.error = None;
             }

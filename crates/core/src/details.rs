@@ -46,12 +46,12 @@ const fn feature(title: &'static str, text: &'static str) -> Feature {
 
 /// Where the pictures live: one 1200 px wide, 8:5 JPEG per [`Shot`], at `<app>/<key>.jpg`.
 ///
-/// Primary host is `getartcraft.com`; GitHub (`SCREENSHOTS_FALLBACK_BASE`) is the fallback.
+/// Primary host is the PWDS Strike Launcher GitHub Pages asset mirror; raw GitHub is the fallback.
 /// Pinned to a tag (`SCREENSHOTS_REV`) so that what a launcher fetches never changes under it, and
 /// so that a saved copy never goes stale.
-pub const SCREENSHOTS_BASE: &str = "https://getartcraft.com/launcher-screenshots";
-/// GitHub fallback host for screenshots when `getartcraft.com` is unavailable.
-pub const SCREENSHOTS_FALLBACK_BASE: &str = "https://raw.githubusercontent.com/storytold/craft-launcher-assets";
+pub const SCREENSHOTS_BASE: &str = "https://gerbzz.github.io/PWDS-Strike-Launcher/screenshots";
+/// GitHub fallback host for screenshots when GitHub Pages is unavailable.
+pub const SCREENSHOTS_FALLBACK_BASE: &str = "https://raw.githubusercontent.com/Gerbzz/PWDS-Strike-Launcher/main/docs/screenshots";
 
 /// The tag of the pictures repository the launcher reads. Also part of the saved copies' path.
 pub const SCREENSHOTS_REV: &str = "v1";
@@ -185,15 +185,27 @@ mod tests {
 
     #[test]
     fn picture_addresses_come_only_from_the_pages_own_pictures() {
-        let page = AppDetails::by_id("photocraft").unwrap();
-        assert_eq!(page.screenshot_url("demo").as_deref(), Some("https://getartcraft.com/launcher-screenshots/v1/photocraft/demo.jpg"));
+        const DEMO_SHOTS: &[Shot] = &[shot("demo", "Workspace")];
+        let sample = AppDetails {
+            id: "photostrike",
+            headline: "Photo editor",
+            about: "Native image editing.",
+            features: &[],
+            shots: DEMO_SHOTS,
+            platforms: "Windows",
+        };
         assert_eq!(
-            page.screenshot_fallback_url("demo").as_deref(),
-            Some("https://raw.githubusercontent.com/storytold/craft-launcher-assets/v1/photocraft/demo.jpg")
+            sample.screenshot_url("demo").as_deref(),
+            Some("https://gerbzz.github.io/PWDS-Strike-Launcher/screenshots/v1/photostrike/demo.jpg")
         );
-        for key in ["", "nope", "../vectorcraft/neon", "demo/../masks", "demo.jpg", "/etc/passwd", "demo?x=1", "demo#"] {
-            assert_eq!(page.screenshot_url(key), None, "{key:?}");
+        assert_eq!(
+            sample.screenshot_fallback_url("demo").as_deref(),
+            Some("https://raw.githubusercontent.com/Gerbzz/PWDS-Strike-Launcher/main/docs/screenshots/v1/photostrike/demo.jpg")
+        );
+        for key in ["", "nope", "../vectorstrike/neon", "demo/../masks", "demo.jpg", "/etc/passwd", "demo?x=1", "demo#"] {
+            assert_eq!(sample.screenshot_url(key), None, "{key:?}");
         }
+        assert!(AppDetails::by_id("photostrike").is_some(), "photostrike details page must exist");
         // Every picture of every page has an address of the one shape, with nothing to escape.
         for d in &DETAILS {
             for s in d.shots {

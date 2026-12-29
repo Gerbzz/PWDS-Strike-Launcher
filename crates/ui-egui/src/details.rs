@@ -51,7 +51,10 @@ pub(crate) fn platform_icons(ui: &mut Ui, platforms: &str, t: &Tokens) {
                         egui::Image::new(icon).fit_to_exact_size(vec2(PLATFORM_ICON_SIZE, PLATFORM_ICON_SIZE)).tint(t.ink_strong).alt_text(name);
                     let response = ui.add(image);
                     let mut tooltip = egui::Tooltip::for_enabled(&response);
-                    let frame = egui::Frame::popup(ui.style()).corner_radius(CornerRadius::ZERO).fill(t.bg).stroke(t.hairline());
+                    let frame = egui::Frame::popup(ui.style())
+                        .corner_radius(crate::theme_shape::radius(t.shape.surface))
+                        .fill(t.popover)
+                        .stroke(t.hairline());
                     tooltip.popup = tooltip.popup.align(egui::emath::RectAlign::TOP).frame(frame);
                     tooltip.show(|ui| ui.label(name));
                 } else {
@@ -191,9 +194,10 @@ impl LauncherUi {
                 ui.set_opacity(k.clamp(0.0, 1.0));
                 ui.set_clip_rect(ui.clip_rect().intersect(crate::sheet::content_rect(ctx)));
                 let painter = ui.painter();
-                painter.add(theme::shadow(t).as_shape(panel, CornerRadius::ZERO));
-                painter.rect_filled(panel, CornerRadius::ZERO, t.surface);
-                painter.rect_stroke(panel, CornerRadius::ZERO, Stroke::new(1.0, t.line_strong), egui::StrokeKind::Inside);
+                let round = crate::theme_shape::corner(t.shape.window, panel);
+                painter.add(theme::shadow(t).as_shape(panel, round));
+                painter.rect_filled(panel, round, t.surface);
+                painter.rect_stroke(panel, round, Stroke::new(1.0, t.line_strong), egui::StrokeKind::Inside);
 
                 // Keep the scroll area inside the border, including when its contents request extra width.
                 let interior = panel.shrink(1.0);
@@ -458,8 +462,8 @@ impl LauncherUi {
 
     /// The facts of the latest release in cells, then its notes.
     fn release_section(&self, ui: &mut Ui, entry: &AppEntry, details: &AppDetails, t: &Tokens, per_row: usize) {
-        widgets::eyebrow(ui, "02", tl!("Latest release"));
-        ui.add_space(4.0);
+        ui.label(widgets::heading(tl!("Latest release"), 15.0, t.ink_strong));
+        ui.add_space(6.0);
         let Some(r) = entry.release() else {
             let msg = if self.is_nightly_only(entry) { tl!("Available in Developer Builds") } else { tl!("No release published yet") };
             ui.label(RichText::new(msg).color(t.muted));
@@ -516,11 +520,11 @@ impl LauncherUi {
             let bottom = boxes.iter().map(Rect::bottom).fold(f32::NEG_INFINITY, f32::max);
             for mut rect in boxes {
                 rect.max.y = bottom;
-                ui.painter().rect_stroke(rect, CornerRadius::ZERO, t.hairline(), egui::StrokeKind::Inside);
+                ui.painter().rect_stroke(rect, crate::theme_shape::corner(t.shape.panel, rect), t.hairline(), egui::StrokeKind::Inside);
             }
         }
-        ui.add_space(4.0);
-        widgets::eyebrow(ui, "03", tl!("What's Changed"));
+        ui.add_space(10.0);
+        ui.label(widgets::heading(tl!("What's Changed"), 15.0, t.ink_strong));
         crate::notes::show_in_details(ui, &r.notes);
     }
 
@@ -621,39 +625,64 @@ pub(crate) fn placeholder(ui: &mut Ui, rect: Rect, id: Id, failed: Option<&str>,
     }
 }
 
-/// The app's links as a row of buttons each as wide as its label; the ↗ says each opens the
-/// browser, like the links on the cards.
+/// The app's links as a row of buttons with Lucide external-link icons.
 fn link_buttons(ui: &mut Ui, app: &CraftApp) {
+    let t = Tokens::get(ui.ctx());
     let links = [(tl!("Website"), app.website()), (tl!("GitHub"), app.repo_url()), (tl!("Releases"), app.releases_url())];
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 8.0;
         for (label, url) in links {
-            if widgets::button(ui, &format!("{label} ↗"), Kind::Secondary, 0.0).on_hover_text(url.as_str()).clicked() {
+            let galley = widgets::button_label(ui, label);
+            let icon_side = 13.0;
+            let gap = 6.0;
+            let h = crate::density::control_h(ui).max(ui.spacing().interact_size.y);
+            let w = galley.size().x + gap + icon_side + 28.0;
+            let (rect, resp) = ui.allocate_exact_size(vec2(w, h), Sense::click());
+            let hovered = resp.hovered();
+            let pressed = resp.is_pointer_button_down_on();
+            let (fill, border, color) = widgets::button_look(&t, crate::update_look::UpdateLook::get(ui.ctx()), Kind::Secondary, hovered, pressed);
+            ui.painter().rect(rect, crate::theme_shape::corner(t.shape.button, rect), fill, Stroke::new(1.0, border), egui::StrokeKind::Inside);
+            let content_w = galley.size().x + gap + icon_side;
+            let start_x = rect.center().x - content_w / 2.0;
+            ui.painter().galley_with_override_text_color(pos2(start_x, rect.center().y - galley.size().y / 2.0), galley, color);
+            if let Some(icon) = crate::icons::glyph("arrow-up-right") {
+                let icon_rect = Rect::from_center_size(pos2(start_x + content_w - icon_side / 2.0, rect.center().y), vec2(icon_side, icon_side));
+                egui::Image::new(icon).tint(color).paint_at(ui, icon_rect);
+            }
+            widgets::paint_focus(ui, &resp, &t);
+            resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Link, true, label));
+            if resp.on_hover_text(url.as_str()).on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
                 widgets::open_external_link(ui.ctx(), &url);
             }
         }
     });
 }
 
-/// The numbered feature cells.
+/// The feature section.
 fn features(ui: &mut Ui, details: &AppDetails, app: &CraftApp, t: &Tokens) {
-    widgets::eyebrow(ui, "01", tl!("Features"));
-    ui.add_space(4.0);
+    ui.label(widgets::heading(tl!("Features"), 15.0, t.ink_strong));
+    ui.add_space(6.0);
     feature_boxes(ui, details, app, t);
 }
 
-/// The feature cells, one hairline box each.
+/// The feature cells, clean cards with subtle app-tinted marker.
 fn feature_boxes(ui: &mut Ui, details: &AppDetails, app: &CraftApp, t: &Tokens) {
-    for (i, f) in details.features.iter().enumerate() {
-        egui::Frame::new().stroke(t.hairline()).inner_margin(crate::density::box_margin(ui)).show(ui, |ui| {
-            ui.set_width(ui.available_width());
-            ui.spacing_mut().item_spacing.y = 3.0;
-            ui.horizontal(|ui| {
-                widgets::hud(ui, &format!("{:02}", i + 1), t.app_ink(app));
-                ui.label(RichText::new(tr_ctx(current(), details.id, f.title)).size(15.0).family(theme::semibold()).color(t.ink_strong));
+    for f in details.features {
+        egui::Frame::new()
+            .fill(t.context_surface)
+            .stroke(t.hairline())
+            .corner_radius(crate::theme_shape::radius(t.shape.panel))
+            .inner_margin(crate::density::box_margin(ui))
+            .show(ui, |ui| {
+                ui.set_width(ui.available_width());
+                ui.spacing_mut().item_spacing.y = 4.0;
+                ui.horizontal(|ui| {
+                    let (dot, _) = ui.allocate_exact_size(vec2(6.0, 6.0), Sense::hover());
+                    ui.painter().circle_filled(dot.center(), 3.0, t.app_ink(app));
+                    ui.label(RichText::new(tr_ctx(current(), details.id, f.title)).size(15.0).family(theme::semibold()).color(t.ink_strong));
+                });
+                ui.add(egui::Label::new(RichText::new(tr_ctx(current(), details.id, f.text)).size(13.5).color(t.muted)).wrap());
             });
-            ui.add(egui::Label::new(RichText::new(tr_ctx(current(), details.id, f.text)).size(13.5).color(t.muted)).wrap());
-        });
     }
 }
 

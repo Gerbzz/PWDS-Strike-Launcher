@@ -69,6 +69,16 @@ jobs:
           if ($appCount -ne 27) { throw "Expected 27 apps in strike-catalog.toml, found $appCount" }
           & '.\packaging\windows\check-icons.ps1'
 
+      - name: Run unit, UI, and E2E smoke tests
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          cargo test -p artcraft-launcher-core --locked -- --skip hosted_catalog:: catalog:: details:: platform:: protocol:: rollback:: status:: time:: version::
+          cargo test -p artcraft-launcher-ui-egui --lib --locked -- brand:: card_parts:: icons:: theme_layout:: theme_draft::
+          cargo test -p artcraft-launcher-ui-egui --test e2e_smoke --locked
+          cargo test -p artcraft-launcher-native --test e2e_install_roundtrip --locked
+          cargo test -p artcraft-launcher --test arguments --test version_info --test update_helper --test e2e_smoke --locked
+
       - name: Build Windows x64 binaries, MSI installer, and portable bundle
         shell: powershell
         env:

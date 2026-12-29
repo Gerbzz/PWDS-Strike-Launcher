@@ -271,7 +271,7 @@ pub struct FontSettings {
 
 impl Default for FontSettings {
     fn default() -> Self {
-        FontSettings { favourites: Default::default(), sample: String::new(), preset: "sentence".into(), size: 28, hide_download_note: false }
+        FontSettings { favourites: Default::default(), sample: String::new(), preset: "sentence".into(), size: 24, hide_download_note: false }
     }
 }
 
@@ -438,7 +438,7 @@ impl Default for Settings {
             card_colour_hover: false,
             card_minimal: false,
             card_look: crate::card_style::CardLook::Modern,
-            update_look: crate::update_look::UpdateLook::Outlined,
+            update_look: crate::theme_layout::ThemeLayout::MODERN.update_look,
             update_light: None,
             logo: crate::brand::LogoStyle::AccentA,
             text_scale_pct: None,
@@ -486,7 +486,7 @@ impl Default for Settings {
             pinned: Vec::new(),
             card_order: Vec::new(),
             card_order_unlocked: false,
-            group_not_installed: false,
+            group_not_installed: true,
             launch_flags: BTreeMap::new(),
             fonts: FontSettings::default(),
         }
@@ -530,14 +530,14 @@ mod tests {
     #[test]
     fn pin_appends_once_and_unpin_removes() {
         let mut s = Settings::default();
-        s.pin_app("photocraft");
-        s.pin_app("photocraft");
-        s.pin_app("filmcraft");
-        assert_eq!(s.pinned, vec!["photocraft", "filmcraft"]);
-        s.unpin_app("photocraft");
-        assert_eq!(s.pinned, vec!["filmcraft"]);
+        s.pin_app("photostrike");
+        s.pin_app("photostrike");
+        s.pin_app("filmstrike");
+        assert_eq!(s.pinned, vec!["photostrike", "filmstrike"]);
+        s.unpin_app("photostrike");
+        assert_eq!(s.pinned, vec!["filmstrike"]);
         s.unpin_app("missing");
-        assert_eq!(s.pinned, vec!["filmcraft"]);
+        assert_eq!(s.pinned, vec!["filmstrike"]);
     }
 
     #[test]

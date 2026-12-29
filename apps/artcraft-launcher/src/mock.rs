@@ -150,7 +150,7 @@ impl PreviewBackend {
         let installed = row.installed.then(|| Installed {
             version: row.installed_version.as_deref().and_then(version::parse),
             source: InstallSource::Msi,
-            location: format!(r"C:\Program Files\ArtCraft\{}", app.name),
+            location: format!(r"C:\Dev\apps\{}", app.name),
             package: None,
             externally_managed: false,
             origin: None,
@@ -162,11 +162,16 @@ impl PreviewBackend {
                 version: version::parse(&tag),
                 tag: format!("v{tag}"),
                 name: format!("{} {tag}", app.name),
+                published_at: Some(PREVIEW_TIME - 86_400 * 3),
+                notes: format!(
+                    "### Highlights\n- Native Rust/wgpu performance improvements for {}.\n- Verified Windows x64 MSI and portable ZIP packages.\n- Updated keyboard accessibility and high-DPI scaling.",
+                    app.name
+                ),
                 assets: vec![Asset { name: format!("{}-{tag}-windows-x64.msi", app.id), size, ..Default::default() }],
                 ..Default::default()
             };
             self.releases.insert(row.id.clone(), release.clone());
-            self.events.push(Event::Latest { app: row.id.clone(), latest: LatestRelease::Found(release), from: Origin::ArtCraftApi });
+            self.events.push(Event::Latest { app: row.id.clone(), latest: LatestRelease::Found(release), from: Origin::GitHub });
         }
         let fraction = |percent: u8| -> Result<u64, String> {
             if percent > 100 {
@@ -222,7 +227,7 @@ impl PreviewBackend {
                     installed: Some(Installed {
                         version: release.version.clone(),
                         source: InstallSource::Msi,
-                        location: format!(r"C:\Program Files\ArtCraft\{app}"),
+                        location: format!(r"C:\Dev\apps\{app}"),
                         package: None,
                         externally_managed: false,
                         origin: None,
@@ -307,6 +312,9 @@ impl Backend for PreviewBackend {
     fn nightly_context(&self) -> Option<Box<dyn Backend>> {
         self.nightly.borrow_mut().take().map(|backend| backend as Box<dyn Backend>)
     }
+    fn nightly_available(&self) -> bool {
+        false
+    }
 
     fn capabilities(&self) -> Capabilities {
         Capabilities { manage_apps: true, reveal_label: "Show in folder", self_update: false, desktop_shortcuts: false }
@@ -350,8 +358,8 @@ impl Host for PreviewHost {
     /// Made-up folders, so the design preview shows the Runtime & folders card.
     fn runtime(&self) -> Option<artcraft_launcher_ui_egui::Runtime> {
         Some(artcraft_launcher_ui_egui::Runtime {
-            program_folder: r"%LOCALAPPDATA%\Programs\ArtCraft Launcher".into(),
-            logs_folder: r"%LOCALAPPDATA%\ArtCraft Launcher\logs".into(),
+            program_folder: r"%LOCALAPPDATA%\Programs\PWDS Strike Launcher".into(),
+            logs_folder: r"%APPDATA%\PWDS-Strike-Launcher\logs".into(),
             per_user: Some(true),
         })
     }
@@ -588,15 +596,16 @@ fn run(path: &Path, route: Option<String>, capture: Option<PathBuf>) -> Result<(
         options.persist_window = false;
         options.persistence_path = Some(scratch.path().join("preview.ron"));
         options.viewport =
-            options.viewport.with_inner_size([1440.0, 900.0]).with_min_inner_size([320.0, 400.0]).with_app_id("artcraft-launcher-preview");
+            options.viewport.with_inner_size([1440.0, 900.0]).with_min_inner_size([320.0, 400.0]).with_app_id("pwds-strike-launcher-preview");
         let run = eframe::run_native(
-            "ArtCraft Launcher",
+            "PWDS Strike Launcher",
             options,
             Box::new(|cc| {
                 let (backend, settings, ids, labels, fonts, catalog, installed, notice_pages, route, auto_update, capture, result) =
                     pending.take().ok_or("preview state already consumed")?;
-                framework::install(&cc.egui_ctx, "artcraft-launcher-preview")?;
+                framework::install(&cc.egui_ctx, "pwds-strike-launcher-preview")?;
                 let mut ui = LauncherUi::new(&cc.egui_ctx, Box::new(backend), settings);
+                ui.preview_persists_themes();
                 ui.use_preview_catalog(&ids);
                 ui.preview_download_labels(&labels);
                 ui.preview_font_library(fonts);
@@ -613,7 +622,7 @@ fn run(path: &Path, route: Option<String>, capture: Option<PathBuf>) -> Result<(
                     ("Poppins", include_bytes!("../../../docs/preview-fonts/poppins.ttf").as_slice()),
                     ("Liberation Mono", include_bytes!("../../../docs/preview-fonts/liberationmono.ttf").as_slice()),
                 ]);
-                ui.settings.fonts.size = 28;
+                ui.settings.fonts.size = 24;
                 ui.preview_extensions(catalog, installed);
                 ui.preview_notice_pages(notice_pages);
                 Ok(Box::new(Preview { ui, route, auto_update: Some(auto_update), capture, started: Instant::now(), waiting: None, result }))

@@ -387,6 +387,13 @@ impl SuiteTheme {
         self.kept
     }
 
+    /// Counts the in-memory library as persistent for native preview runs so the web-only
+    /// ephemeral storage banner is not displayed during native desktop previews.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) fn mark_kept(&mut self) {
+        self.kept = true;
+    }
+
     /// Counts the in-memory library as the suite folder, so a test can follow a desktop save.
     #[cfg(test)]
     pub(crate) fn keep_themes_for_test(&mut self) {

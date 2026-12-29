@@ -20,8 +20,8 @@ use crate::RuntimeFolder;
 use crate::app::{Host, LauncherUi, UiAction};
 use crate::i18n::fmt;
 use crate::settings::Settings;
-use crate::settings_dialog::{CONTROL_W, context_card, note, section_heading, setting_row};
-use crate::settings_general::{fact, rows_card, switch_row};
+use crate::settings_dialog::{context_card, note, section_heading, setting_row};
+use crate::settings_general::{fact, rows_card};
 use crate::theme::Tokens;
 use crate::widgets::{self, Kind};
 
@@ -38,19 +38,20 @@ fn reset_settings(current: &Settings) -> Settings {
 
 impl LauncherUi {
     pub(crate) fn settings_advanced(&mut self, ui: &mut Ui, host: &mut dyn Host) {
-        self.settings_nightly(ui);
-        section_heading(ui, tl!("Network"), "");
+        let nightly_shown = self.settings_nightly(ui);
+        if nightly_shown {
+            section_heading(ui, tl!("Network"), "");
+        }
         rows_card(ui, |ui| {
             let help = if cfg!(target_os = "windows") {
-                tl!("Uses the Windows setting unless you set one.")
+                tl!("Follows Windows proxy settings and standard HTTP_PROXY/HTTPS_PROXY environment variables.")
             } else {
-                tl!("Uses the proxy environment variables, then the system proxy. Automatic configuration is not supported.")
+                tl!("Uses proxy environment variables, then the system proxy. Automatic configuration is not supported.")
             };
-            setting_row(ui, tl!("Proxy"), help, |ui, label| {
-                // One choice only: the launcher has no proxy setting of its own (`native::proxy`).
-                let mut system = true;
-                crate::settings_dialog::picker(ui, "settings-proxy", tl!("System"), CONTROL_W, label, |ui| {
-                    ui.selectable_value(&mut system, true, tl!("System"));
+            setting_row(ui, tl!("Proxy"), help, |ui, _| {
+                let t = Tokens::get(ui.ctx());
+                crate::boxes::plate(&t).inner_margin(egui::Margin::symmetric(10, 6)).show(ui, |ui| {
+                    ui.label(egui::RichText::new(tl!("System proxy")).size(crate::settings_dialog::scaled(ui, 12.5)).color(t.muted));
                 });
             });
         });
@@ -58,13 +59,14 @@ impl LauncherUi {
         rows_card(ui, |ui| self.reset_row(ui, host));
     }
 
-    /// Independent nightly discovery; the ordinary beta/RC filter stays in Updates. One card: the
-    /// Nightly row, and the MCP row under it where agents can be used.
-    fn settings_nightly(&mut self, ui: &mut Ui) {
+    /// Independent nightly discovery; only shown when Nightly builds are configured on this
+    /// platform or already enabled by the user (so unconfigured platforms never show dead chrome).
+    fn settings_nightly(&mut self, ui: &mut Ui) -> bool {
         let enabled = self.settings.nightly_enabled;
-        // Where builds can't be verified yet, nothing is offered to download; a choice
-        // already on can still be turned off.
         let available = self.nightly.available();
+        if !available && !enabled {
+            return false;
+        }
         let mut clicked = None;
         let label = if enabled { tl!("Turn off Nightly builds") } else { tl!("Enable Nightly builds…") };
         let (name, help) = match (enabled, available) {
@@ -83,18 +85,6 @@ impl LauncherUi {
                 note(ui, tl!("Developer builds aren't available on this platform yet."));
                 ui.add_space(12.0);
             }
-            // Without the `AI-MCP` flag nothing about MCP connections is shown, this row included.
-            if self.mcp_agents.flag_on {
-                // Nightly apps take no agent connections yet, so the switch stays off and can't be
-                // turned on: it shows where the choice will be, and says so once Nightly is on.
-                let help = if enabled {
-                    tl!("Nightly apps don't take MCP connections yet.")
-                } else {
-                    tl!("Enable Nightly builds first. Stays off by default even when Nightly builds are enabled.")
-                };
-                let mut off = false;
-                ui.add_enabled_ui(false, |ui| switch_row(ui, &mut off, tl!("Allow MCP connections for Nightly apps"), help));
-            }
         });
         if let Some(id) = clicked {
             if enabled {
@@ -103,6 +93,7 @@ impl LauncherUi {
                 self.open_nightly_consent(id);
             }
         }
+        true
     }
 
     /// Reset, then "Reset everything?" with Cancel and Reset: the first click only asks.

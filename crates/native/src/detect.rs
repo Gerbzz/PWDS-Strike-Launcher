@@ -576,8 +576,14 @@ pub mod windows {
         if dev_apps.is_dir() && !roots.iter().any(|r| r == &dev_apps) {
             roots.push(dev_apps);
         }
+        detect_staged_strike_app_in(app, &roots)
+    }
+
+    /// Discovers a locally staged PWDS Strike binary within explicit `roots` (deterministic
+    /// entrypoint shared by `detect_staged_strike_app` and offline E2E smoke tests).
+    pub fn detect_staged_strike_app_in(app: &CraftApp, roots: &[PathBuf]) -> Option<Installed> {
         let mut candidates: Vec<PathBuf> = Vec::new();
-        for root in &roots {
+        for root in roots {
             for folder_name in app.names().chain(app.stems()) {
                 let dir = root.join(folder_name);
                 if let Some(declared) = manifest_binary_name(&dir) {

@@ -26,6 +26,7 @@ pub(crate) fn frame<R>(ui: &mut Ui, side: i8, add_contents: impl FnOnce(&mut Ui)
     egui::Frame::new()
         .fill(t.surface)
         .stroke(egui::Stroke::new(1.0, t.table_outline))
+        .corner_radius(crate::theme_shape::radius(t.shape.panel))
         .inner_margin(egui::Margin::symmetric(side, 0))
         .show(ui, add_contents)
 }
@@ -34,7 +35,9 @@ pub(crate) fn frame<R>(ui: &mut Ui, side: i8, add_contents: impl FnOnce(&mut Ui)
 /// fill, and the outline colour along its bottom. Paint it before the headings.
 pub(crate) fn header_band(ui: &Ui, rect: Rect) {
     let t = Tokens::get(ui.ctx());
-    ui.painter().rect_filled(rect, 0.0, t.table_header);
+    let top_round = crate::theme_shape::corner(t.shape.panel, rect);
+    let band_round = egui::CornerRadius { nw: top_round.nw, ne: top_round.ne, sw: 0, se: 0 };
+    ui.painter().rect_filled(rect, band_round, t.table_header);
     ui.painter().rect_filled(rect.with_min_y(rect.bottom() - 1.0), 0.0, t.table_outline);
 }
 

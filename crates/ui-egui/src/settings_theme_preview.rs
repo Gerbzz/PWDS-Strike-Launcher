@@ -1,27 +1,17 @@
 //! Settings > Appearance: the Live preview beside Theme, Layout and App icons, a parts sheet:
-//! the header with its logo, a sample app card on the cards colour, then one of each part
-//! the theme editor changes (the text colours, buttons, a field, a switch, a menu and the four status colours), all
-//! in the colours, corners and edge the window shows, the editor's draft included.
+//! the header with its logo, a sample PWDS Strike app card on the cards colour, then interactive
+//! previews of the launcher's controls (buttons, segmented filter, search input, switch, progress
+//! bar, menu and status badges), all drawn in the active theme or editor draft.
 //!
-//! Update all, a joined choice and a progress bar are there too. The column is narrow and a window
-//! can be short, so parts share a line where they fit, and a colour or control added to the editor
-//! needs a part here that shows it.
-//!
-//! Invariants: the parts are the launcher's own widgets and boxes, so they draw as the pages do.
-//! The sample card's buttons lead to the app's real card; the other parts act only on the preview
-//! itself (the switch, the field, the joined choice) or not at all (the sample buttons, the menu picture), and say so.
-//! It draws real values only (the installed version, the chosen sizes) and invents no state.
-//! The sample card follows the theme's card options (`card_style`): it is a small copy of a card
-//! of Apps as it is now, from the same geometry (its shape, up to [`SAMPLE_TALLEST`], its icon
-//! beside or above the text, its lines of description), the top of a second card sits below it
-//! at the chosen gap,
-//! and it takes the app's colour under the pointer when Color on hover is on.
+//! Invariants: zero nested bordered cards (the preview sits directly in the right column without an
+//! enclosing bordered wrapper); every interactive control genuinely responds and updates preview
+//! state; sample card resolves a real Strike app (`photostrike` with catalog fallback).
 
 use craft_theme::Mode;
 use egui::{RichText, Ui, vec2};
 
 use crate::app::LauncherUi;
-use crate::settings_dialog::{context_card, scaled};
+use crate::settings_dialog::scaled;
 use crate::theme::Tokens;
 use crate::toggle;
 use crate::widgets::{self, Kind};
@@ -29,19 +19,23 @@ use crate::widgets::{self, Kind};
 /// The tallest the sample card gets, as a share of its width, so the parts under it stay in reach.
 const SAMPLE_TALLEST: f32 = 1.6;
 
-/// The preview's own state: its switch and its field. Kept between frames, never saved.
+/// Live interactive preview state. Kept between frames, never persisted.
 #[derive(Clone)]
 struct Sample {
     on: bool,
     text: String,
     /// The chosen cell of the joined choice.
     installed: bool,
+    /// Progress bar fraction updated interactively by preview buttons.
+    progress: f32,
+    /// Active preview status mode: 0 = Downloading, 1 = Ready, 2 = Paused, 3 = Warning.
+    state: u8,
 }
 
 impl Default for Sample {
     /// The switch starts on: its track is one of the places the accent shows.
     fn default() -> Self {
-        Self { on: true, text: String::new(), installed: false }
+        Self { on: true, text: String::new(), installed: false, progress: 0.62, state: 0 }
     }
 }
 
@@ -49,17 +43,16 @@ fn sample_id() -> egui::Id {
     egui::Id::unique("appearance-preview-sample")
 }
 
-/// A button that shows its style and does nothing. It says so to everyone: in its tooltip, which
-/// keyboard focus opens too, and in its description for assistive technology.
-fn sample_button(ui: &mut Ui, label: &str, kind: Kind) {
-    let tip = tl!("A sample of this button style. It does nothing.");
+/// Interactive preview button that tests the button style and triggers live preview state feedback.
+fn sample_button(ui: &mut Ui, label: &str, kind: Kind, tip: &str) -> bool {
     let button = widgets::button(ui, label, kind, 0.0);
     ui.ctx().accesskit_node_builder(button.id, |node| node.set_description(tip));
     if button.has_focus() {
-        button.show_tooltip_text(tip);
+        button.clone().show_tooltip_text(tip);
     } else {
-        button.on_hover_text(tip);
+        button.clone().on_hover_text(tip);
     }
+    button.clicked()
 }
 
 /// The header as the window draws it: the logo, as chosen, on the header's own colour.
@@ -125,21 +118,20 @@ fn next_card_top(ui: &mut Ui, style: crate::card_style::CardStyle, t: &Tokens) {
 }
 
 impl LauncherUi {
-    /// The card beside Theme, Layout and App icons: the parts sheet. The ThemeCraft editor is on the Theme
-    /// page itself ([`crate::settings_theme_editor`]).
+    /// The Live preview column beside Themes, Customize, Display and App icons.
+    /// Rendered directly without an outer bordered card so inner preview surfaces never double-nest.
     pub(crate) fn settings_appearance_cards(&mut self, ui: &mut Ui) {
-        context_card(ui, tl!("Live preview"), 0.0, |ui| {
-            let t = Tokens::get(ui.ctx());
-            self.preview_caption(ui, &t);
-            ui.add_space(10.0);
-            header(ui, self.theme_layout_shown().logo, &t);
-            ui.add_space(8.0);
-            self.preview_card(ui, &t);
-            ui.add_space(crate::density::block_gap(ui));
-            // No closing paragraph: the caption above says what the parts show, and the card ends
-            // at its last part so it fits a 900-point window without a few points of scroll.
-            self.preview_parts(ui, &t);
-        });
+        let t = Tokens::get(ui.ctx());
+        ui.set_width(ui.available_width());
+        ui.label(widgets::heading(tl!("Live preview"), scaled(ui, 15.0), t.ink_strong));
+        ui.add_space(4.0);
+        self.preview_caption(ui, &t);
+        ui.add_space(10.0);
+        header(ui, self.theme_layout_shown().logo, &t);
+        ui.add_space(8.0);
+        self.preview_card(ui, &t);
+        ui.add_space(crate::density::block_gap(ui));
+        self.preview_parts(ui, &t);
     }
 
     /// The choices the preview shows: mode, density, text size and icon size.
@@ -157,11 +149,14 @@ impl LauncherUi {
         });
     }
 
-    /// A sample app card on the cards colour. Its buttons lead to the app's own card, where the
-    /// real actions are.
+    /// A sample PWDS Strike app card on the cards colour. Its buttons open that app's real details page.
     fn preview_card(&mut self, ui: &mut Ui, t: &Tokens) {
-        let Some(app) = artcraft_launcher_core::CraftApp::by_id("photocraft") else { return };
-        let version = self.entry(app.id).and_then(|entry| entry.installed_label());
+        let Some(app) = artcraft_launcher_core::CraftApp::by_id("photostrike")
+            .or_else(|| artcraft_launcher_core::hosted_catalog::apps().first())
+        else {
+            return;
+        };
+        let version = self.entry(app.id).and_then(|entry| entry.installed_label().or_else(|| entry.latest_label()));
         let style = crate::card_style::CardStyle::get(ui.ctx());
         // The shape and the lines of description of a card on the Apps page, as wide as it is now.
         let (columns, real_w) = crate::catalog_layout::CatalogLayout::card_grid(ui.ctx(), self.settings.icon_size);
@@ -194,11 +189,10 @@ impl LauncherUi {
             // The hover colour goes here, over the surface and under the content.
             under = Some(ui.painter().add(egui::Shape::Noop));
             if classic {
-                // A Classic card's strip (`card_classic`): the version, and the link's place. Only
-                // drawn here: the real link is on the app's card.
+                // A Classic card's strip (`card_classic`): the version, and the link's place.
                 let (strip, _) = ui.allocate_exact_size(vec2(ui.available_width(), crate::density::control_h(ui) * 0.75), egui::Sense::hover());
                 let left = widgets::hud_galley(ui, version.as_deref().unwrap_or_default(), t.app_ink(app));
-                let right = widgets::hud_galley(ui, &format!("{} ↗", tl!("GitHub")), t.muted);
+                let right = widgets::hud_galley(ui, tl!("GitHub"), t.muted);
                 let at = |x: f32, galley: &egui::Galley| egui::pos2(x, strip.center().y - galley.size().y / 2.0);
                 ui.painter().galley(at(strip.left(), &left), left, t.app_ink(app));
                 ui.painter().galley(at(strip.right() - right.size().x, &right), right, t.muted);
@@ -209,11 +203,9 @@ impl LauncherUi {
             let identity = |ui: &mut Ui| {
                 if let Some(image) = crate::icons::app_image(ui.ctx(), app.id, true) {
                     let (slot, _) = ui.allocate_exact_size(vec2(icon, icon), egui::Sense::hover());
-                    image.paint_at(ui, style.icon(slot, lit));
+                    image.corner_radius((slot.width() * 0.21).round() as u8).paint_at(ui, style.icon(slot, lit));
                 }
                 if style.minimal {
-                    // The name alone, straight in the row, so it is centred on the icon beside it
-                    // as on a real minimal card (`CardGeometry::identity`).
                     widgets::wordmark(ui, app, 16.0);
                     return;
                 }
@@ -224,26 +216,23 @@ impl LauncherUi {
                     }
                 });
             };
-            // As the real card: the name beside the icon, or under it on a card about as tall as wide.
             if stacked {
                 ui.vertical(identity);
             } else {
                 ui.horizontal(identity);
             }
             ui.add_space(crate::density::block_gap(ui));
-            // A minimal card has no description (`CardStyle::minimal`).
             if !style.minimal {
                 ui.scope(|ui| {
-                    ui.spacing_mut().item_spacing.y = 8.0;
-                    crate::card_parts::description(ui, app, if classic { t.muted } else { t.ink }, rows);
+                    ui.spacing_mut().item_spacing.y = 6.0;
+                    crate::card_parts::description(ui, app, if classic { t.muted } else { t.muted }, rows);
                 });
             }
-            // The buttons sit at the bottom of the card's shape, as a card's action row does.
             let spare = top + shape_h - ui.cursor().top() - crate::density::control_h(ui);
             ui.add_space(spare.max(crate::density::block_gap(ui)));
             ui.horizontal(|ui| {
                 let width = ((ui.available_width() - ui.spacing().item_spacing.x) / 2.0).floor();
-                let tip = tl!("App details");
+                let tip = tl!("Open PhotoStrike details");
                 open |= widgets::button(ui, tl!("Open"), Kind::Secondary, width).on_hover_text(tip).clicked();
                 open |= widgets::button(ui, tl!("Update"), Kind::TableUpdate, width).on_hover_text(tip).clicked();
             });
@@ -263,22 +252,31 @@ impl LauncherUi {
         }
     }
 
-    /// One of each part the editor changes, on the page's own colour.
+    /// Interactive control sheet on the page's own canvas colour.
     fn preview_parts(&self, ui: &mut Ui, t: &Tokens) {
         text_sample(ui, t);
         let mut sample = ui.data(|d| d.get_temp::<Sample>(sample_id())).unwrap_or_default();
         let gap = crate::density::block_gap(ui);
         ui.horizontal_wrapped(|ui| {
-            for (label, kind) in [(tl!("Primary"), Kind::Primary), (tl!("Secondary"), Kind::Secondary), (tl!("Danger"), Kind::Danger)] {
-                sample_button(ui, label, kind);
+            if sample_button(ui, tl!("Primary"), Kind::Primary, tl!("Advances the sample progress preview")) {
+                sample.progress = if sample.progress >= 0.95 { 0.25 } else { (sample.progress + 0.15).min(1.0) };
+                sample.state = if sample.progress >= 0.99 { 1 } else { 0 };
+            }
+            if sample_button(ui, tl!("Secondary"), Kind::Secondary, tl!("Resets the sample preview state")) {
+                sample = Sample::default();
+            }
+            if sample_button(ui, tl!("Danger"), Kind::Danger, tl!("Previews an interrupted transfer state")) {
+                sample.state = 3;
             }
         });
         ui.horizontal_wrapped(|ui| {
-            sample_button(ui, tl!("Update all"), Kind::ToolbarUpdate);
+            if sample_button(ui, tl!("Update all"), Kind::ToolbarUpdate, tl!("Completes the sample download preview")) {
+                sample.progress = 1.0;
+                sample.state = 1;
+            }
             let labels = [tl!("All"), tl!("Installed")];
             let cells =
                 [false, true].map(|value| (value, widgets::Cell { label: labels[usize::from(value)], tip: labels[usize::from(value)], count: None }));
-            // One block, so where it does not fit beside the button the whole choice wraps.
             let size = vec2(widgets::cells_width(ui, &labels), crate::density::control_h(ui));
             ui.allocate_ui_with_layout(size, egui::Layout::left_to_right(egui::Align::Center), |ui| {
                 widgets::cells(ui, &mut sample.installed, &cells);
@@ -296,7 +294,13 @@ impl LauncherUi {
                 switch.on_hover_cursor(egui::CursorIcon::PointingHand);
             });
         });
-        widgets::progress(ui, Some(0.6), tl!("Downloading"), t.accent, ui.available_width());
+        let (caption, bar_color) = match sample.state {
+            1 => (tl!("Ready to install"), t.good),
+            2 => (tl!("Paused"), t.transfer_paused),
+            3 => (tl!("Download interrupted"), t.bad),
+            _ => (tl!("Downloading"), t.accent),
+        };
+        widgets::progress(ui, Some(sample.progress), caption, bar_color, ui.available_width());
         ui.add_space(gap);
         menu_picture(ui, t);
         ui.add_space(crate::density::block_gap(ui));

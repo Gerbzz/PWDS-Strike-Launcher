@@ -228,12 +228,40 @@ impl LauncherUi {
                     login_failure = Some(e);
                 }
             }
-            switch_row(ui, &mut self.settings.hide_community_apps, tl!("Hide community apps"), "Only show official PWDS Strike apps.");
+            if self.entries.iter().any(|entry| entry.app.kind == artcraft_launcher_core::catalog::AppKind::Community) {
+                switch_row(ui, &mut self.settings.hide_community_apps, tl!("Hide community apps"), "Only show official PWDS Strike apps.");
+            }
         });
         if let Some(e) = login_failure {
             self.toast_from_ui(fmt(tl!("Couldn't change the login item: {e}"), &[("e", &e)]), true);
         }
         self.language_font_warning(ui);
+        section_heading(ui, tl!("Keyboard shortcuts"), "");
+        rows_card(ui, |ui| {
+            let cmd = if cfg!(target_os = "macos") { "Cmd" } else { "Ctrl" };
+            let shortcuts = [
+                (format!("{cmd}+K"), tl!("Search apps and fonts")),
+                (format!("{cmd}+,"), tl!("Open or close Settings")),
+                (format!("F5 / {cmd}+R"), tl!("Check for updates")),
+                (format!("{cmd}+1 / {cmd}+2"), tl!("Switch between Apps and Fonts")),
+                (format!("{cmd}+ / {cmd}- / {cmd}+0"), tl!("Zoom interface in, out, or reset")),
+                ("Esc".to_owned(), tl!("Close active drawer, menu, or dialog")),
+            ];
+            let t = Tokens::get(ui.ctx());
+            ui.add_space(8.0);
+            for (keys, desc) in shortcuts {
+                ui.horizontal(|ui| {
+                    ui.label(RichText::new(desc).size(crate::settings_dialog::scaled(ui, 13.0)).color(t.ink));
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        crate::boxes::plate(&t).inner_margin(egui::Margin::symmetric(8, 2)).show(ui, |ui| {
+                            ui.label(RichText::new(&keys).monospace().size(crate::settings_dialog::scaled(ui, 11.5)).color(t.muted));
+                        });
+                    });
+                });
+                ui.add_space(6.0);
+            }
+            ui.add_space(4.0);
+        });
         section_heading(ui, tl!("Community"), "");
         rows_card(ui, |ui| {
             setting_row(ui, "PWDS Strike Launcher on GitHub", "Source code, issue tracking, and releases for the PWDS Strike Suite", |ui, _| {

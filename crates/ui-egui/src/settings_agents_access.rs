@@ -130,7 +130,7 @@ impl LauncherUi {
         let response = crate::sheet::modal(egui::Id::unique("agent-access")).frame(frame).show(ctx, |ui| {
             ui.set_width(520.0f32.min(ctx.content_rect().width() - 80.0));
             ui.label(RichText::new(tl!("App access")).size(18.0).family(theme::semibold()).color(t.ink_strong));
-            note(ui, tl!("Choose which Craft apps MCP clients can use."));
+            note(ui, tl!("Choose which PWDS Strike apps MCP clients can use."));
             note(ui, tl!("A change applies the next time an AI app connects. One that is running keeps the apps it started with."));
             ui.add_space(12.0);
             ui.spacing_mut().item_spacing.y = 0.0;
@@ -179,7 +179,7 @@ impl LauncherUi {
                     }
                     if shown == 0 {
                         let none =
-                            if apps.is_empty() { tl!("No installed Craft app works with MCP yet.") } else { tl!("No app matches the search.") };
+                            if apps.is_empty() { tl!("No installed PWDS Strike app works with MCP yet.") } else { tl!("No app matches the search.") };
                         ui.add_space(12.0);
                         note(ui, none);
                         ui.add_space(12.0);

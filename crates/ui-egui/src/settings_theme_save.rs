@@ -63,12 +63,8 @@ impl LauncherUi {
         let name = self.theme_name_shown();
         let error = ui.data(|d| d.get_temp::<String>(crate::settings_theme_editor::error_id()));
         let notice = match self.suite.notice() {
-            Some(Ok(Saved { scope: Scope::Launcher, .. })) if self.suite.keeps_themes() => {
-                Some((tl!("Saved to your themes and shown in the launcher. Open it in ThemeCraft to edit the rest.").to_owned(), t.muted))
-            }
-            // An in-memory library reaches no other app: ThemeCraft never lists the theme.
             Some(Ok(Saved { scope: Scope::Launcher, .. })) => Some((tl!("Saved to your themes and shown in the launcher.").to_owned(), t.muted)),
-            Some(Ok(Saved { scope: Scope::AllApps, .. })) => Some((tl!("Saved to your themes and shown in every Craft app.").to_owned(), t.muted)),
+            Some(Ok(Saved { scope: Scope::AllApps, .. })) => Some((tl!("Saved to your themes and shared across PWDS Strike apps.").to_owned(), t.muted)),
             Some(Err(error)) => Some((error.clone(), t.bad)),
             None => None,
         };
@@ -151,7 +147,7 @@ impl LauncherUi {
         }
         let gone = self
             .theme_was_deleted_elsewhere()
-            .then(|| (tl!("This theme was deleted in another Craft app. Save as new keeps your changes.").to_owned(), t.ink));
+            .then(|| (tl!("This theme was deleted in another PWDS Strike app. Save as new keeps your changes.").to_owned(), t.ink));
         for (text, ink) in gone.into_iter().chain(said) {
             let line = ui.add(egui::Label::new(RichText::new(text).size(scaled(ui, 12.0)).color(ink)).wrap());
             live(ui, &line);

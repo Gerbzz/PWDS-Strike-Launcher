@@ -63,8 +63,8 @@ impl Group {
     fn note(self, kept: bool, follows_suite: bool) -> &'static str {
         match self {
             Self::BuiltIn if !follows_suite => "",
-            Self::BuiltIn => tl!("Match suite follows the theme chosen in ThemeCraft."),
-            Self::Yours if kept => tl!("Themes you save from the editor. Every Craft app lists them."),
+            Self::BuiltIn => tl!("Match suite follows the shared PWDS Strike suite theme."),
+            Self::Yours if kept => tl!("Themes you save from Customize. Shared across PWDS Strike apps."),
             Self::Yours => tl!("Themes saved here are not kept. They last until the launcher is closed or reloaded."),
             Self::Installed => tl!("Themes added from a file someone shared."),
         }
@@ -138,40 +138,52 @@ impl LauncherUi {
                 continue;
             }
             section_heading(ui, group.title(), group.note(self.suite.keeps_themes(), self.flags.themecraft_sync));
-            rows_card(ui, |ui| {
-                ui.add_space(ROW_PAD);
-                if members.is_empty() {
+            if members.is_empty() {
+                rows_card(ui, |ui| {
+                    ui.add_space(ROW_PAD);
                     note(ui, group.empty());
-                } else {
-                    let width = ui.available_width();
-                    let columns = if width < 420.0 { 2.0 } else { 3.0 };
-                    let size = vec2(((width - TILE_GAP * (columns - 1.0)) / columns).floor(), scaled(ui, TILE_H));
-                    ui.horizontal_wrapped(|ui| {
-                        ui.spacing_mut().item_spacing = vec2(TILE_GAP, TILE_GAP);
-                        for ((_, pick, name), tokens) in &members {
-                            let on = *pick == chosen;
-                            // The chosen theme shows its draft; the others what is saved for them.
-                            let layout = if on { self.theme_layout_shown() } else { self.settings.theme_layout_of(pick.source, pick.own.as_deref()) };
-                            // Named as a theme: a tile's name alone ("Classic") says nothing of what it chooses.
-                            let named = format!("{name} · {}", tl!("Theme"));
-                            if choice_tile(ui, size, on, name, &named, &t, |ui, stage| paint_sample(ui, stage.shrink(8.0), tokens, &layout, &t))
-                                .clicked()
-                            {
-                                picked = Some(pick.clone());
-                            }
+                    ui.add_space(ROW_PAD);
+                    if group == Group::Installed && files {
+                        setting_row(ui, tl!("Add a theme"), tl!("Checked, then added as a theme across PWDS Strike apps."), |ui, _| {
+                            add = ui.add_enabled_ui(!busy, |ui| widgets::button(ui, tl!("Add theme from file"), Kind::Secondary, 0.0)).inner.clicked();
+                        });
+                    }
+                });
+            } else {
+                // Render theme tiles directly on the Settings canvas so bordered tiles never nest inside a bordered card.
+                let width = ui.available_width();
+                let columns = if width < 420.0 { 2.0 } else { 3.0 };
+                let size = vec2(((width - TILE_GAP * (columns - 1.0)) / columns).floor(), scaled(ui, TILE_H));
+                ui.horizontal_wrapped(|ui| {
+                    ui.spacing_mut().item_spacing = vec2(TILE_GAP, TILE_GAP);
+                    for ((_, pick, name), tokens) in &members {
+                        let on = *pick == chosen;
+                        // The chosen theme shows its draft; the others what is saved for them.
+                        let layout = if on { self.theme_layout_shown() } else { self.settings.theme_layout_of(pick.source, pick.own.as_deref()) };
+                        // Named as a theme: a tile's name alone ("Classic") says nothing of what it chooses.
+                        let named = format!("{name} · {}", tl!("Theme"));
+                        if choice_tile(ui, size, on, name, &named, &t, |ui, stage| paint_sample(ui, stage.shrink(8.0), tokens, &layout, &t))
+                            .clicked()
+                        {
+                            picked = Some(pick.clone());
+                        }
+                    }
+                });
+                let has_actions = members.iter().any(|((_, pick, _), _)| *pick == chosen) || (group == Group::Installed && files);
+                if has_actions {
+                    ui.add_space(10.0);
+                    rows_card(ui, |ui| {
+                        if members.iter().any(|((_, pick, _), _)| *pick == chosen) {
+                            self.theme_actions(ui, files);
+                        }
+                        if group == Group::Installed && files {
+                            setting_row(ui, tl!("Add a theme"), tl!("Checked, then added as a theme across PWDS Strike apps."), |ui, _| {
+                                add = ui.add_enabled_ui(!busy, |ui| widgets::button(ui, tl!("Add theme from file"), Kind::Secondary, 0.0)).inner.clicked();
+                            });
                         }
                     });
                 }
-                ui.add_space(ROW_PAD);
-                if members.iter().any(|((_, pick, _), _)| *pick == chosen) {
-                    self.theme_actions(ui, files);
-                }
-                if group == Group::Installed && files {
-                    setting_row(ui, tl!("Add a theme"), tl!("It is checked, then added as a theme of its own in every Craft app."), |ui, _| {
-                        add = ui.add_enabled_ui(!busy, |ui| widgets::button(ui, tl!("Add theme from file"), Kind::Secondary, 0.0)).inner.clicked();
-                    });
-                }
-            });
+            }
         }
         self.theme_library_notice(ui);
         if let Some(pick) = picked {
@@ -192,9 +204,11 @@ impl LauncherUi {
 /// its colours, at its Card height and Card gap. `outer` is the theme the page itself is drawn in.
 fn paint_sample(ui: &Ui, stage: Rect, t: &Tokens, layout: &ThemeLayout, outer: &Tokens) {
     let painter = ui.painter().with_clip_rect(stage.intersect(ui.clip_rect()));
-    painter.rect_filled(stage, 0.0, t.bg);
+    let stage_round = crate::theme_shape::corner(t.shape.control, stage);
+    painter.rect_filled(stage, stage_round, t.bg);
     let bar = stage.with_max_y(stage.top() + (stage.height() * 0.2).max(14.0));
-    painter.rect_filled(bar, 0.0, t.top_bar);
+    let bar_round = egui::CornerRadius { nw: stage_round.nw, ne: stage_round.ne, sw: 0, se: 0 };
+    painter.rect_filled(bar, bar_round, t.top_bar);
     let natural = crate::brand::size(layout.logo, false);
     let logo = natural * ((bar.height() - 6.0) / natural.y.max(1.0)).min((bar.width() - 12.0) / natural.x.max(1.0));
     crate::brand::paint(ui, layout.logo, false, Rect::from_min_size(pos2(bar.left() + 6.0, bar.center().y - logo.y / 2.0), logo), t);
@@ -207,9 +221,10 @@ fn paint_sample(ui: &Ui, stage: Rect, t: &Tokens, layout: &ThemeLayout, outer: &
     let card_h = style.height(card_w * 0.5, card_w).min(area.height());
     for column in 0..2 {
         let card = Rect::from_min_size(area.min + vec2(column as f32 * (card_w + gap), 0.0), vec2(card_w, card_h));
-        painter.rect(card, 0.0, t.surface, t.hairline(), egui::StrokeKind::Inside);
+        let card_round = crate::theme_shape::corner((t.shape.panel * 0.45).min(4.0), card);
+        painter.rect(card, card_round, t.surface, t.hairline(), egui::StrokeKind::Inside);
         let icon = Rect::from_min_size(card.min + vec2(5.0, 5.0), egui::Vec2::splat((card_h * 0.3).clamp(6.0, 14.0)));
-        painter.rect_filled(icon, 0.0, t.muted);
+        painter.rect_filled(icon, 2.0, t.muted);
         let line = |top: f32, width: f32, colour| {
             painter.rect_filled(
                 Rect::from_min_size(pos2(icon.right() + 4.0, top), vec2(width.min(card.right() - icon.right() - 8.0), 2.0)),
@@ -223,12 +238,13 @@ fn paint_sample(ui: &Ui, stage: Rect, t: &Tokens, layout: &ThemeLayout, outer: &
         }
         let button = Rect::from_min_max(pos2(card.left() + 5.0, card.bottom() - 10.0), pos2(card.right() - 5.0, card.bottom() - 5.0));
         if button.top() > icon.bottom() {
+            let btn_round = crate::theme_shape::corner((t.shape.button * 0.4).min(2.0), button);
             if column == 0 {
-                painter.rect_filled(button, 0.0, t.accent);
+                painter.rect_filled(button, btn_round, t.accent);
             } else {
-                painter.rect_stroke(button, 0.0, t.hairline(), egui::StrokeKind::Inside);
+                painter.rect_stroke(button, btn_round, t.hairline(), egui::StrokeKind::Inside);
             }
         }
     }
-    painter.rect_stroke(stage, 0.0, outer.hairline(), egui::StrokeKind::Inside);
+    painter.rect_stroke(stage, stage_round, outer.hairline(), egui::StrokeKind::Inside);
 }

@@ -78,7 +78,8 @@ fn own_theme_files_are_suite_theme_files() {
         let appearance =
             Appearance { mode: Mode::Dark, contrast: Contrast::Standard, size: Size::Comfortable, text_size: TextSize::Small, reduced_motion: false };
         let resolved = craft_theme::resolve(&theme, appearance, None);
-        assert_eq!(resolved.tokens.shape.radius.control, 0.0, "{palette:?} has round controls");
+        let expected_radius = if palette == Palette::ArtCraft { 6.0 } else { 0.0 };
+        assert_eq!(resolved.tokens.shape.radius.control, expected_radius, "{palette:?} control radius mismatch");
     }
 }
 

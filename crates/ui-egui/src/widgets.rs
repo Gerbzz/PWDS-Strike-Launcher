@@ -103,17 +103,6 @@ pub fn hud_elided_spans(ui: &mut Ui, spans: &[(&str, Color32)], max_width: f32) 
     if elided { resp.on_hover_text(text) } else { resp }
 }
 
-/// "01 / Features": a section eyebrow, the index faint.
-pub fn eyebrow(ui: &mut Ui, index: &str, label: &str) {
-    let t = Tokens::get(ui.ctx());
-    ui.horizontal(|ui| {
-        ui.spacing_mut().item_spacing.x = 0.0;
-        hud(ui, index, t.faint);
-        hud(ui, " / ", t.faint);
-        hud(ui, label, t.muted);
-    });
-}
-
 /// A solid chip with a bold mono label: an app's number tab (the site's `AppTab`).
 pub fn tag(ui: &mut Ui, text: &str, fill: Color32, ink: Color32) -> Response {
     let t = Tokens::get(ui.ctx());
@@ -474,12 +463,20 @@ pub(crate) fn open_external_link(ctx: &egui::Context, url: &str) {
     }
 }
 
-/// A mono link with an ↗: muted, ink on hover. Opens `url` in the browser.
+/// A compact external link with a Lucide `arrow-up-right` SVG icon: muted, strong ink on hover.
 pub fn hud_link(ui: &mut Ui, text: &str, url: &str) -> Response {
     let t = Tokens::get(ui.ctx());
-    let galley = hud_galley(ui, &format!("{text} ↗"), t.muted);
-    let (rect, resp) = ui.allocate_exact_size(galley.size(), Sense::click());
-    paint_left(ui, rect, galley, if resp.hovered() { t.ink_strong } else { t.muted });
+    let galley = hud_galley(ui, text, t.muted);
+    let icon_side = 12.0;
+    let gap = 4.0;
+    let size = vec2(galley.size().x + gap + icon_side, galley.size().y.max(icon_side));
+    let (rect, resp) = ui.allocate_exact_size(size, Sense::click());
+    let color = if resp.hovered() { t.ink_strong } else { t.muted };
+    paint_left(ui, rect, galley, color);
+    if let Some(icon) = crate::icons::glyph("arrow-up-right") {
+        let icon_rect = Rect::from_center_size(egui::pos2(rect.right() - icon_side / 2.0, rect.center().y), vec2(icon_side, icon_side));
+        egui::Image::new(icon).tint(color).paint_at(ui, icon_rect);
+    }
     paint_focus(ui, &resp, &t);
     resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Link, true, text));
     let resp = resp.on_hover_text(url).on_hover_cursor(egui::CursorIcon::PointingHand);
@@ -615,7 +612,7 @@ pub(crate) fn button_look(t: &Tokens, update: UpdateLook, kind: Kind, hovered: b
         Kind::TableUpdate => (t.table_update, t.table_update_border, t.ink),
         Kind::Primary | Kind::Update => (t.control, t.line_strong, t.ink_on(t.control)),
         Kind::Toolbar | Kind::ToolbarUpdate => (t.control, t.line, t.ink_on(t.control)),
-        Kind::Secondary => (t.surface, t.line_strong, t.ink_on(t.surface)),
+        Kind::Secondary => (t.surface, t.line, t.ink_on(t.surface)),
     }
 }
 
@@ -934,16 +931,18 @@ pub(crate) fn busy_spinner(ui: &mut Ui, size: Option<f32>, color: Option<Color32
     response
 }
 
-/// A slim square progress bar with a caption above it.
+/// A slim progress bar with a caption above it.
 pub fn progress(ui: &mut Ui, fraction: Option<f32>, caption: &str, color: Color32, width: f32) {
     let t = Tokens::get(ui.ctx());
     let (rect, _) = ui.allocate_exact_size(vec2(width, crate::density::control_h(ui)), Sense::hover());
     let p = ui.painter();
-    let bar = Rect::from_min_size(egui::pos2(rect.left(), rect.bottom() - 4.0), vec2(width, 4.0));
-    p.rect_filled(bar, CornerRadius::ZERO, t.line);
+    let bar = Rect::from_min_size(egui::pos2(rect.left(), rect.bottom() - 5.0), vec2(width, 5.0));
+    let bar_round = shape::corner(t.shape.sm, bar);
+    p.rect_filled(bar, bar_round, t.line);
     match fraction {
         Some(f) => {
-            p.rect_filled(Rect::from_min_size(bar.min, vec2(bar.width() * f.clamp(0.0, 1.0), bar.height())), CornerRadius::ZERO, color);
+            let filled = Rect::from_min_size(bar.min, vec2(bar.width() * f.clamp(0.0, 1.0), bar.height()));
+            p.rect_filled(filled, shape::corner(t.shape.sm, filled), color);
         }
         None => {
             // Keep the segment moving through the track boundary without resetting visibly.
@@ -953,7 +952,7 @@ pub fn progress(ui: &mut Ui, fraction: Option<f32>, caption: &str, color: Color3
             for left in [x, x - width] {
                 let seg = Rect::from_min_size(egui::pos2(bar.left() + left, bar.top()), vec2(segment_width, bar.height())).intersect(bar);
                 if seg.is_positive() {
-                    p.rect_filled(seg, CornerRadius::ZERO, color);
+                    p.rect_filled(seg, shape::corner(t.shape.sm, seg), color);
                 }
             }
             ui.ctx().request_repaint_after(crate::motion::tick(ui.ctx(), std::time::Duration::ZERO));
@@ -1152,11 +1151,12 @@ pub fn pin_button(ui: &mut Ui, pinned: bool, tip: &str) -> Response {
 /// A small glyph beside inline text, with the same accessible name and hover help as a tool button.
 pub fn inline_glyph_button(ui: &mut Ui, glyph: Glyph, tip: &str) -> Response {
     let t = Tokens::get(ui.ctx());
-    let (rect, resp) = ui.allocate_exact_size(vec2(20.0, 20.0), Sense::click());
+    let (rect, resp) = ui.allocate_exact_size(vec2(26.0, 26.0), Sense::click());
     if resp.hovered() || resp.has_focus() {
         ui.painter().rect_filled(rect, shape::corner(t.shape.control, rect), t.sunken);
     }
     paint_glyph(ui.painter(), rect, glyph, t.muted);
+    paint_focus(ui, &resp, &t);
     resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, tip));
     resp.on_hover_text(tip).on_hover_cursor(egui::CursorIcon::PointingHand)
 }

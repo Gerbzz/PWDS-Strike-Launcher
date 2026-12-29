@@ -12,6 +12,9 @@ use sha2::{Digest, Sha256};
 /// must not inherit it (see `process::command`).
 pub const GITHUB_TOKEN_ENV: &str = "ARTCRAFT_LAUNCHER_GITHUB_TOKEN";
 
+/// Additional GitHub API token environment variables checked for PWDS Strike Launcher.
+pub const STRIKE_GITHUB_TOKEN_ENVS: &[&str] = &["PWDS_STRIKE_GITHUB_TOKEN", GITHUB_TOKEN_ENV, "GITHUB_TOKEN"];
+
 const USER_AGENT: &str = concat!("PWDS-Strike-Launcher/", env!("CARGO_PKG_VERSION"));
 /// Largest JSON or text answer we read.
 const MAX_SMALL: u64 = 4 << 20;
@@ -230,7 +233,9 @@ impl Http {
             .new_agent();
         // An optional token raises GitHub's limit from 60 to 5000 requests an hour. Only ever sent
         // to api.github.com.
-        let token = std::env::var(GITHUB_TOKEN_ENV).ok().map(|t| t.trim().to_string()).filter(|t| !t.is_empty());
+        let token = STRIKE_GITHUB_TOKEN_ENVS
+            .iter()
+            .find_map(|name| std::env::var(name).ok().map(|t| t.trim().to_string()).filter(|t| !t.is_empty()));
         let budget = std::sync::Arc::new(crate::github_budget::GitHubBudget::in_memory(crate::github_budget::STABLE));
         Ok(Self {
             small,

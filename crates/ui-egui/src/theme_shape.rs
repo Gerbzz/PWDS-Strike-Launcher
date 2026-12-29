@@ -47,8 +47,11 @@ pub struct Shape {
 }
 
 impl Shape {
-    /// Square corners and no edge: the launcher's own look.
+    /// Square corners and no edge: the Classic theme's look.
     pub const SQUARE: Self = Self { sm: 0.0, control: 0.0, button: 0.0, surface: 0.0, panel: 0.0, window: 0.0, pill: 0.0, bevel: None };
+    /// Crisp precision studio radii for the Modern PWDS Strike theme.
+    /// Matches uniform 6px rounding (`Corners::Rounded`) and `craft_theme`'s derived `sm = 3.0`.
+    pub const MODERN: Self = Self { sm: 3.0, control: 6.0, button: 6.0, surface: 6.0, panel: 6.0, window: 6.0, pill: 999.0, bevel: None };
 
     /// The shape a resolved suite theme draws.
     pub fn of(shape: &ShapeTokens) -> Self {

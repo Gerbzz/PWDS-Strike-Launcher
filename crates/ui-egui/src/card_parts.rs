@@ -122,13 +122,15 @@ pub(crate) fn blurb(ui: &mut Ui, text: &str, color: Color32, rows: usize) {
 pub(crate) fn description(ui: &mut Ui, app: &artcraft_launcher_core::CraftApp, color: Color32, rows: usize) {
     let lang = crate::i18n::current();
     let tagline = crate::i18n::tr_ctx(lang, app.id, app.tagline);
-    let Some(details) = artcraft_launcher_core::details::AppDetails::by_id(app.id).filter(|_| rows > 1) else {
-        blurb(ui, tagline, color, rows);
+    // Default cards give the tagline up to 2 full lines so taglines never ellipsize awkwardly;
+    // taller stretched cards (3+ rows) follow the tagline with the app's details summary.
+    let Some(details) = artcraft_launcher_core::details::AppDetails::by_id(app.id).filter(|_| rows >= 3) else {
+        blurb(ui, tagline, color, rows.max(1));
         return;
     };
-    blurb(ui, tagline, color, 1);
+    blurb(ui, tagline, color, 2);
     if let Some(about) = details.paragraphs().next() {
-        blurb(ui, crate::i18n::tr_ctx(lang, details.id, about), color, rows - 1);
+        blurb(ui, crate::i18n::tr_ctx(lang, details.id, about), color, rows - 2);
     }
 }
 
@@ -151,7 +153,7 @@ mod tests {
     use super::*;
 
     fn entry(installed: &str, latest: &str) -> AppEntry {
-        let mut e = AppEntry::new(CraftApp::by_id("photocraft").unwrap());
+        let mut e = AppEntry::new(CraftApp::by_id("photostrike").unwrap());
         e.installed = Some(Installed {
             version: version::parse(installed),
             source: InstallSource::Msi,
@@ -360,9 +362,9 @@ pub(crate) fn card_row_space(ui: &Ui) -> f32 {
 pub(crate) fn card_own_height(ui: &Ui, icon_size: crate::settings::IconSize) -> f32 {
     use crate::settings::IconSize;
     let height = match icon_size {
-        IconSize::Large => 196.0,
-        IconSize::Small => 160.0,
-        IconSize::Medium => 168.0,
+        IconSize::Large => 210.0,
+        IconSize::Small => 174.0,
+        IconSize::Medium => 184.0,
     };
     height - crate::density::Density::get(ui.ctx()).card_trim
 }
@@ -440,20 +442,23 @@ impl CardGeometry {
         if self.icon.width() > 76.0 { 17.0 } else { 16.0 }
     }
 
-    /// Where the publisher's line goes when the text above leaves it there: at its usual place
-    /// on a card of its own height, and just above the buttons on a taller one.
+    /// Where the publisher's line goes when the text above leaves it there: below up to two
+    /// tagline lines on a card of its own height, and just above the buttons on a taller one.
     fn meta_top(&self) -> f32 {
-        (self.rect.top() + 80.0 + self.extra).min(self.rect.bottom() - 74.0)
+        (self.rect.top() + 98.0 + self.extra).min(self.rect.bottom() - 74.0)
     }
 
-    /// How many lines of description fit between the name and the publisher's line: one on a
-    /// card of its own height, more on a taller one.
+    /// How many lines of description fit between the name and the publisher's line: two on a
+    /// card of its own height (eliminating awkward tagline ellipsis), more on a taller one.
     pub(crate) fn blurb_rows(&self) -> usize {
-        let name = self.name_size() + 12.0;
-        let room = self.meta_top() - 2.0 - self.info.top() - name;
-        // The second text has a gap before it.
-        let more = ((room - BLURB_LINE_H - TEXT_GAP) / BLURB_LINE_H).max(0.0) as usize;
-        (1 + more).min(BLURB_ROWS_MAX)
+        let name = self.name_size() + 10.0;
+        let room = (self.meta_top() - 2.0 - self.info.top() - name).max(0.0);
+        if self.extra <= 0.0 {
+            return ((room / BLURB_LINE_H).floor() as usize).clamp(1, 2);
+        }
+        // Taller cards add a second paragraph after a gap once room passes 2 tagline lines.
+        let more = ((room - 2.0 * BLURB_LINE_H - TEXT_GAP) / BLURB_LINE_H).max(0.0) as usize;
+        (2 + more).min(BLURB_ROWS_MAX)
     }
 
     /// The line under a card's description: publisher on the left, version or build on the
@@ -475,34 +480,34 @@ mod geometry_tests {
     use super::*;
 
     fn card(width: f32, height: f32) -> CardGeometry {
-        CardGeometry::shaped(egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(width, height)), 76.0, true, 168.0)
+        CardGeometry::shaped(egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(width, height)), 76.0, true, 184.0)
     }
 
     #[test]
     fn a_card_of_its_own_height_is_laid_out_as_before() {
-        let (plain, shaped) = (CardGeometry::new(card(440.0, 168.0).rect, 76.0, true), card(440.0, 168.0));
+        let (plain, shaped) = (CardGeometry::new(card(440.0, 184.0).rect, 76.0, true), card(440.0, 184.0));
         assert_eq!((plain.icon, plain.info, plain.meta(0.0)), (shaped.icon, shaped.info, shaped.meta(0.0)));
-        assert_eq!((shaped.icon.width(), shaped.blurb_rows(), shaped.name_size()), (76.0, 1, 16.0));
+        assert_eq!((shaped.icon.width(), shaped.blurb_rows(), shaped.name_size()), (76.0, 2, 16.0));
     }
 
     #[test]
     fn a_taller_card_uses_its_room_at_every_height() {
         for width in [362.0, 440.0, 670.0] {
-            let mut rows = 1;
-            for height in (168..=1200).step_by(8).map(|h| h as f32) {
+            let mut rows = 2;
+            for height in (184..=1200).step_by(8).map(|h| h as f32) {
                 let g = card(width, height);
                 assert!(g.rect.contains_rect(g.icon) && g.rect.contains_rect(g.info), "{width} by {height}");
                 // The text has real width, and the lines counted end above the publisher's line.
                 assert!(g.info.width() >= 150.0, "{width} by {height}: {}", g.info.width());
-                let text = g.name_size() + 12.0 + BLURB_LINE_H + (g.blurb_rows() - 1) as f32 * BLURB_LINE_H + TEXT_GAP;
-                assert!(g.blurb_rows() == 1 || g.info.top() + text <= g.meta(0.0).top(), "{width} by {height}");
+                let text = g.name_size() + 10.0 + g.blurb_rows() as f32 * BLURB_LINE_H + if g.blurb_rows() >= 3 { TEXT_GAP } else { 0.0 };
+                assert!(g.blurb_rows() <= 2 || g.info.top() + text <= g.meta(0.0).top(), "{width} by {height}");
                 // The publisher's line and the buttons never meet.
                 assert!(g.meta(0.0).bottom() <= g.actions(36.0).top(), "{width} by {height}");
                 // The icon keeps the size it was given, whatever the card's height.
                 assert_eq!(g.icon.size(), egui::Vec2::splat(76.0), "{width} by {height}");
                 rows = g.blurb_rows().max(rows);
             }
-            assert!(rows > 1, "{width}: the text grew ({rows})");
+            assert!(rows > 2, "{width}: the text grew ({rows})");
         }
     }
 

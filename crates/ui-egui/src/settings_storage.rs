@@ -289,7 +289,7 @@ impl LauncherUi {
                         ui,
                         tl!("Shared AI models"),
                         models,
-                        tl!("Model files the Craft apps share. Change the folder in an app's AI settings."),
+                        tl!("Model files shared across PWDS Strike apps. Change the folder in an app's AI settings."),
                         |ui| {
                             let opened = open_button(ui, tl!("Shared AI models"), true, || host.open_storage_folder(StorageFolder::Models, None));
                             failure = opened.or(failure.take());

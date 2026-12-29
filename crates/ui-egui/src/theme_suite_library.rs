@@ -212,11 +212,11 @@ impl SuiteTheme {
         let Some(saved) = self.selecting.take() else { return };
         let refused = if self.client.conflict().is_some() {
             Some(t(
-                "Saved to your themes. Another Craft app chose a theme at the same time, so every app still shows that one. Choose it in ThemeCraft to show it in every app.",
+                "Saved to your themes. Another PWDS Strike app chose a theme at the same time, so every app still shows that one.",
             ))
         } else {
             self.client.failure().map(|(_, error)| {
-                crate::i18n::fmt(crate::i18n::t("Saved to your themes, but not shown in every Craft app: {error}"), &[("error", &error.to_string())])
+                crate::i18n::fmt(crate::i18n::t("Saved to your themes, but not shared across PWDS Strike apps: {error}"), &[("error", &error.to_string())])
             })
         };
         self.client.dismiss();
@@ -432,7 +432,7 @@ impl SuiteTheme {
             return Err(t("That theme is no longer in your themes."));
         }
         if self.suite_shows(id) {
-            return Err(t("Every Craft app shows this theme. Choose another in ThemeCraft first."));
+            return Err(t("This theme is active across PWDS Strike apps. Choose another theme first."));
         }
         self.ready_for_change()?;
         let request = self.client.watch().request(Op::Delete(id.clone()));

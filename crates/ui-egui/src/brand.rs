@@ -43,10 +43,14 @@ impl LogoStyle {
     }
 }
 
-/// PWDS brand colours: vibrant PWDS orange plus high-contrast dark/light ink.
-const BRAND_ORANGE: Color32 = Color32::from_rgb(0xf9, 0x73, 0x16);
-const BRAND_BLACK: Color32 = Color32::from_rgb(0x0b, 0x0b, 0x0c);
-const BRAND_WHITE: Color32 = Color32::from_rgb(0xf2, 0xf1, 0xee);
+/// PWDS brand colours calibrated to WCAG AA contrast in both dark and light header chrome.
+const BRAND_ORANGE_DARK: Color32 = Color32::from_rgb(0xff, 0x7a, 0x26);
+const BRAND_ORANGE_LIGHT: Color32 = Color32::from_rgb(0xc2, 0x41, 0x0c);
+const BRAND_TILE_BG: Color32 = Color32::from_rgb(0xc2, 0x41, 0x0c);
+const BRAND_BLACK: Color32 = Color32::from_rgb(0x17, 0x16, 0x14);
+const BRAND_WHITE: Color32 = Color32::from_rgb(0xf3, 0xf1, 0xed);
+/// Native aspect ratio of `assets/branding/PWDS-logo-mask.png` (`300 x 129`).
+const MARK_ASPECT: f32 = 300.0 / 129.0;
 
 /// Whether the white logo stands out more than the black one on `back`.
 fn white_on(back: Color32) -> bool {
@@ -54,11 +58,18 @@ fn white_on(back: Color32) -> bool {
     craft_theme::contrast_ratio(rgba(BRAND_WHITE), rgba(back)) >= craft_theme::contrast_ratio(rgba(BRAND_BLACK), rgba(back))
 }
 
+/// Fits a `MARK_ASPECT` emblem cleanly inside `bounds` without distortion.
+fn fit_mark(bounds: Rect) -> Rect {
+    let w = bounds.width().min(bounds.height() * MARK_ASPECT);
+    let h = w / MARK_ASPECT;
+    Rect::from_center_size(bounds.center(), vec2(w, h))
+}
+
 /// The wordmark's height in the header, and the side of the square the emblem alone is drawn in.
-const WORDMARK_H: f32 = 18.0;
-pub(crate) const MARK: f32 = 28.0;
-/// The share of the accent tile's side that the emblem takes.
-const TILE_MARK: f32 = 0.8;
+const WORDMARK_H: f32 = 20.0;
+pub(crate) const MARK: f32 = 30.0;
+/// The share of the accent tile / ring inner box that the emblem takes.
+const TILE_MARK: f32 = 0.78;
 
 /// The room `style` takes. `compact` is the narrow header, where every style is the emblem alone.
 pub(crate) fn size(style: LogoStyle, compact: bool) -> Vec2 {
@@ -68,39 +79,56 @@ pub(crate) fn size(style: LogoStyle, compact: bool) -> Vec2 {
 /// Paints `style` into `rect`, which is [`size`] for the same `style` and `compact`.
 pub(crate) fn paint(ui: &Ui, style: LogoStyle, compact: bool, rect: Rect, t: &Tokens) {
     let letters = style.has_letters() && !compact;
-    let white = white_on(t.top_bar);
-    let mono = if white { BRAND_WHITE } else { BRAND_BLACK };
-    let (accent, text) = match style {
-        LogoStyle::Wordmark => (mono, mono),
-        LogoStyle::AccentA => (BRAND_ORANGE, mono),
-        LogoStyle::AccentWordmark | LogoStyle::AccentMark => (BRAND_ORANGE, BRAND_ORANGE),
-        LogoStyle::Mark => (mono, mono),
-        LogoStyle::Tile => (BRAND_WHITE, BRAND_WHITE),
+    let dark_header = white_on(t.top_bar);
+    let mono = if dark_header { BRAND_WHITE } else { BRAND_BLACK };
+    let brand_orange = if dark_header { BRAND_ORANGE_DARK } else { BRAND_ORANGE_LIGHT };
+    let (mark_tint, accent, text) = match style {
+        LogoStyle::Wordmark => (mono, mono, mono),
+        LogoStyle::AccentA => (brand_orange, brand_orange, mono),
+        LogoStyle::AccentWordmark => (brand_orange, brand_orange, brand_orange),
+        LogoStyle::Mark => (mono, mono, mono),
+        LogoStyle::AccentMark => (brand_orange, brand_orange, brand_orange),
+        LogoStyle::Tile => (BRAND_WHITE, BRAND_WHITE, BRAND_WHITE),
     };
     if letters {
-        let icon_side = rect.height().min(20.0);
-        let icon_rect = Rect::from_min_size(pos2(rect.left(), rect.center().y - icon_side / 2.0), Vec2::splat(icon_side));
-        egui::Image::new(crate::icons::artcraft_mark()).paint_at(ui, icon_rect);
+        let icon_h = (rect.height() * 0.78).clamp(11.0, 17.0);
+        let icon_w = icon_h * MARK_ASPECT;
+        let icon_rect = Rect::from_min_size(pos2(rect.left(), rect.center().y - icon_h / 2.0), vec2(icon_w, icon_h));
+        egui::Image::new(crate::icons::artcraft_mark()).tint(mark_tint).paint_at(ui, icon_rect);
 
         let mut job = egui::text::LayoutJob::default();
-        let font_size = (rect.height() * 0.82).clamp(11.0, 16.0);
+        let font_size = (rect.height() * 0.76).clamp(10.5, 15.5);
         let fmt_pwds =
-            egui::TextFormat { font_id: egui::FontId::new(font_size, theme::bold()), color: accent, extra_letter_spacing: 0.6, ..Default::default() };
+            egui::TextFormat { font_id: egui::FontId::new(font_size, theme::bold()), color: accent, extra_letter_spacing: 0.7, ..Default::default() };
         let fmt_strike =
-            egui::TextFormat { font_id: egui::FontId::new(font_size, theme::bold()), color: text, extra_letter_spacing: 0.8, ..Default::default() };
+            egui::TextFormat { font_id: egui::FontId::new(font_size, theme::bold()), color: text, extra_letter_spacing: 0.9, ..Default::default() };
         job.append("PWDS ", 0.0, fmt_pwds);
         job.append("STRIKE", 0.0, fmt_strike);
         let galley = ui.painter().layout_job(job);
-        let text_pos = pos2(icon_rect.right() + 7.0, rect.center().y - galley.size().y / 2.0);
+        let text_pos = pos2(icon_rect.right() + 8.0, rect.center().y - galley.size().y / 2.0);
         ui.painter().galley(text_pos, galley, text);
         return;
     }
-    let mut room = rect;
-    if style == LogoStyle::Tile {
-        ui.painter().rect_filled(rect, (rect.width() * 0.21).round(), BRAND_ORANGE);
-        room = Rect::from_center_size(rect.center(), rect.size() * TILE_MARK);
-    }
-    egui::Image::new(crate::icons::artcraft_mark()).paint_at(ui, room);
+    let rounding = (rect.width() * 0.24).round();
+    let room = match style {
+        LogoStyle::Tile => {
+            ui.painter().rect_filled(rect, rounding, BRAND_TILE_BG);
+            fit_mark(Rect::from_center_size(rect.center(), rect.size() * TILE_MARK))
+        }
+        LogoStyle::AccentMark => {
+            let wash = theme::tint(brand_orange, if dark_header { 0.14 } else { 0.10 });
+            ui.painter().rect(
+                rect,
+                rounding,
+                wash,
+                egui::Stroke::new(1.5, brand_orange),
+                egui::StrokeKind::Inside,
+            );
+            fit_mark(Rect::from_center_size(rect.center(), rect.size() * TILE_MARK))
+        }
+        _ => fit_mark(rect),
+    };
+    egui::Image::new(crate::icons::artcraft_mark()).tint(mark_tint).paint_at(ui, room);
 }
 
 #[cfg(test)]

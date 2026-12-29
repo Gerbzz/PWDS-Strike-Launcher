@@ -1,77 +1,654 @@
 {
   "meta": {
-    "purpose": "Design System v1.0 visual regression fixture"
+    "purpose": "PWDS Strike Launcher deterministic visual verification fixture"
   },
   "launcher": {
-    "version": "0.6.0",
+    "version": "0.22.0",
     "platform": "Windows 11",
     "uiEngine": "egui 0.37",
-    "configFile": "settings.toml",
+    "configFile": "app.ron",
     "mcpBridgeAddress": "127.0.0.1:47530"
   },
   "apps": [
-    { "id": "effectcraft",    "name": "EffectCraft",    "tagline": "Motion graphics and visual effects", "origin": "ArtCraft",  "publisher": "ArtCraft",      "installed": true,  "installedVersion": "0.5.0",  "availableVersion": "0.6.0", "pinnedVersion": null, "downloadsLabel": null,    "sizeMb": 268, "channel": "Beta",   "transfer": { "kind": "Ready", "pinned": false } },
-    { "id": "lightcraft",     "name": "LightCraft",     "tagline": "Photo library and raw development",  "origin": "ArtCraft",  "publisher": "ArtCraft",      "installed": true,  "installedVersion": "0.4.0",  "availableVersion": null,    "pinnedVersion": null, "downloadsLabel": null,    "sizeMb": 190, "channel": "Beta",   "transfer": { "kind": "Ready", "pinned": false } },
-    { "id": "photocraft",     "name": "PhotoCraft",     "tagline": "Image editing",                      "origin": "ArtCraft",  "publisher": "ArtCraft",      "installed": true,  "installedVersion": "0.4.1",  "availableVersion": "0.5.0", "pinnedVersion": null, "downloadsLabel": null,    "sizeMb": 312, "channel": "Beta",   "transfer": { "kind": "Ready", "pinned": false } },
-    { "id": "wordcraft",      "name": "WordCraft",      "tagline": "Writing and document design",        "origin": "ArtCraft",  "publisher": "ArtCraft",      "installed": true,  "installedVersion": "0.3.0",  "availableVersion": null,    "pinnedVersion": null, "downloadsLabel": null,    "sizeMb": 88,  "channel": "Stable", "transfer": { "kind": "Ready", "pinned": false } },
-    { "id": "figcraft",       "name": "FigCraft",       "tagline": "Interface design and prototyping",   "origin": "ArtCraft",  "publisher": "ArtCraft",      "installed": true,  "installedVersion": "0.18.1", "availableVersion": null,    "pinnedVersion": null, "downloadsLabel": null,    "sizeMb": 124, "channel": "Stable", "transfer": { "kind": "Ready", "pinned": false } },
-    { "id": "gridcraft",      "name": "GridCraft",      "tagline": "Spreadsheets and data",              "origin": "ArtCraft",  "publisher": "ArtCraft",      "installed": true,  "installedVersion": "0.3.0",  "availableVersion": null,    "pinnedVersion": null, "downloadsLabel": null,    "sizeMb": 76,  "channel": "Stable", "transfer": { "kind": "Ready", "pinned": false } },
-    { "id": "anicraft",       "name": "AniCraft",       "tagline": "2D vector animation",                "origin": "ArtCraft",  "publisher": "ArtCraft",      "installed": false, "installedVersion": null,     "availableVersion": "0.3.0", "pinnedVersion": null, "downloadsLabel": "17.8k", "sizeMb": 68,  "channel": "Stable", "transfer": { "kind": "Available" } },
-    { "id": "cadcraft",       "name": "CADCraft",       "tagline": "Computer-aided design and drafting", "origin": "ArtCraft",  "publisher": "ArtCraft",      "installed": false, "installedVersion": null,     "availableVersion": "0.4.0", "pinnedVersion": null, "downloadsLabel": "22.4k", "sizeMb": 148, "channel": "Stable", "transfer": { "kind": "Available" } },
-    { "id": "craft-anything", "name": "Craft Anything", "tagline": "Find out how any software works, then craft your own", "origin": "ArtCraft", "publisher": "ArtCraft", "installed": false, "installedVersion": null, "availableVersion": "0.2.0", "pinnedVersion": null, "downloadsLabel": "15.2k", "sizeMb": 92, "channel": "Beta", "transfer": { "kind": "Available" } },
-    { "id": "deckcraft",      "name": "DeckCraft",      "tagline": "Presentations and slide shows",      "origin": "ArtCraft",  "publisher": "ArtCraft",      "installed": false, "installedVersion": null,     "availableVersion": "0.4.0", "pinnedVersion": null, "downloadsLabel": "39.6k", "sizeMb": 90,  "channel": "Stable", "transfer": { "kind": "Paused", "percent": 25, "remainingLabel": "90 MB" } },
-    { "id": "designcraft",    "name": "DesignCraft",    "tagline": "Page layout and publishing",         "origin": "ArtCraft",  "publisher": "ArtCraft",      "installed": false, "installedVersion": null,     "availableVersion": "0.5.0", "pinnedVersion": null, "downloadsLabel": "32.1k", "sizeMb": 124, "channel": "Stable", "transfer": { "kind": "Available" } },
-    { "id": "filmcraft",      "name": "FilmCraft",      "tagline": "Video editing, color and sound",     "origin": "ArtCraft",  "publisher": "ArtCraft",      "installed": false, "installedVersion": null,     "availableVersion": "0.7.0", "pinnedVersion": null, "downloadsLabel": "98.2k", "sizeMb": 286, "channel": "Stable", "transfer": { "kind": "Available" } },
-    { "id": "mailcraft",      "name": "MailCraft",      "tagline": "Mail, calendar and contacts",        "origin": "Community", "publisher": "UCS Labs",      "installed": false, "installedVersion": null,     "availableVersion": "0.4.0", "pinnedVersion": null, "downloadsLabel": "21.3k", "sizeMb": 84,  "channel": "Stable", "transfer": { "kind": "Available" } },
-    { "id": "materialcraft",  "name": "MaterialCraft",  "tagline": "Procedural material design",         "origin": "ArtCraft",  "publisher": "ArtCraft",      "installed": false, "installedVersion": null,     "availableVersion": "0.3.0", "pinnedVersion": null, "downloadsLabel": "9.8k",  "sizeMb": 96,  "channel": "Stable", "transfer": { "kind": "Available" } },
-    { "id": "pdfcraft",       "name": "PdfCraft",       "tagline": "Reading, organizing and protecting PDFs", "origin": "ArtCraft", "publisher": "ArtCraft", "installed": false, "installedVersion": null, "availableVersion": "0.6.0", "pinnedVersion": null, "downloadsLabel": "45.2k", "sizeMb": 74, "channel": "Stable", "transfer": { "kind": "Available" } },
-    { "id": "solidcraft",     "name": "SolidCraft",     "tagline": "Parametric 3D CAD",                  "origin": "Community", "publisher": "Tangency Labs", "installed": false, "installedVersion": null,     "availableVersion": "0.5.0", "pinnedVersion": null, "downloadsLabel": "34.7k", "sizeMb": 132, "channel": "Stable", "transfer": { "kind": "Available" } },
-    { "id": "soundcraft",     "name": "SoundCraft",     "tagline": "Recording, editing and mixing audio","origin": "ArtCraft",  "publisher": "ArtCraft",      "installed": false, "installedVersion": null,     "availableVersion": "0.4.0", "pinnedVersion": null, "downloadsLabel": "28.7k", "sizeMb": 168, "channel": "Stable", "transfer": { "kind": "Available" } },
-    { "id": "texturecraft",   "name": "TextureCraft",   "tagline": "3D texture painting",                "origin": "ArtCraft",  "publisher": "ArtCraft",      "installed": false, "installedVersion": null,     "availableVersion": "0.3.0", "pinnedVersion": null, "downloadsLabel": "12.6k", "sizeMb": 182, "channel": "Stable", "transfer": { "kind": "Available" } },
-    { "id": "vectorcraft",    "name": "VectorCraft",    "tagline": "Vector illustration",                "origin": "ArtCraft",  "publisher": "ArtCraft",      "installed": false, "installedVersion": null,     "availableVersion": "0.8.0", "pinnedVersion": null, "downloadsLabel": "86.4k", "sizeMb": 112, "channel": "Stable", "transfer": { "kind": "Available" } }
+    {
+      "id": "filmstrike",
+      "name": "FilmStrike",
+      "tagline": "Multitrack video editing, timeline effects, and export",
+      "origin": "PWDS Strike",
+      "publisher": "PWDS",
+      "installed": true,
+      "installedVersion": "0.9.1",
+      "availableVersion": "0.9.4",
+      "pinnedVersion": null,
+      "downloadsLabel": null,
+      "sizeMb": 284,
+      "channel": "Stable",
+      "transfer": {
+        "kind": "Ready"
+      }
+    },
+    {
+      "id": "photostrike",
+      "name": "PhotoStrike",
+      "tagline": "Layered raster image editing and retouching",
+      "origin": "PWDS Strike",
+      "publisher": "PWDS",
+      "installed": true,
+      "installedVersion": "0.6.2",
+      "availableVersion": "0.6.4",
+      "pinnedVersion": null,
+      "downloadsLabel": null,
+      "sizeMb": 196,
+      "channel": "Stable",
+      "transfer": {
+        "kind": "Ready"
+      }
+    },
+    {
+      "id": "vectorstrike",
+      "name": "VectorStrike",
+      "tagline": "Precision vector illustration and SVG design",
+      "origin": "PWDS Strike",
+      "publisher": "PWDS",
+      "installed": true,
+      "installedVersion": "0.8.0",
+      "availableVersion": null,
+      "pinnedVersion": null,
+      "downloadsLabel": null,
+      "sizeMb": 126,
+      "channel": "Stable",
+      "transfer": {
+        "kind": "Ready"
+      }
+    },
+    {
+      "id": "lightstrike",
+      "name": "LightStrike",
+      "tagline": "RAW photography cataloging and color grading",
+      "origin": "PWDS Strike",
+      "publisher": "PWDS",
+      "installed": false,
+      "installedVersion": null,
+      "availableVersion": "0.3.0",
+      "pinnedVersion": null,
+      "downloadsLabel": "48.2k",
+      "sizeMb": 68,
+      "channel": "Stable",
+      "transfer": {
+        "kind": "Available"
+      }
+    },
+    {
+      "id": "effectstrike",
+      "name": "EffectStrike",
+      "tagline": "Motion graphics, VFX compositing, and rotoscoping",
+      "origin": "PWDS Strike",
+      "publisher": "PWDS",
+      "installed": false,
+      "installedVersion": null,
+      "availableVersion": "0.4.1",
+      "pinnedVersion": null,
+      "downloadsLabel": "36.4k",
+      "sizeMb": 85,
+      "channel": "Stable",
+      "transfer": {
+        "kind": "Available"
+      }
+    },
+    {
+      "id": "animatestrike",
+      "name": "AnimateStrike",
+      "tagline": "2D vector animation, tweens, and timeline rigs",
+      "origin": "PWDS Strike",
+      "publisher": "PWDS",
+      "installed": false,
+      "installedVersion": null,
+      "availableVersion": "0.5.2",
+      "pinnedVersion": null,
+      "downloadsLabel": "29.1k",
+      "sizeMb": 102,
+      "channel": "Stable",
+      "transfer": {
+        "kind": "Available"
+      }
+    },
+    {
+      "id": "designstrike",
+      "name": "DesignStrike",
+      "tagline": "Page layout, print publishing, and editorial design",
+      "origin": "PWDS Strike",
+      "publisher": "PWDS",
+      "installed": false,
+      "installedVersion": null,
+      "availableVersion": "0.6.3",
+      "pinnedVersion": null,
+      "downloadsLabel": "22.8k",
+      "sizeMb": 119,
+      "channel": "Stable",
+      "transfer": {
+        "kind": "Available"
+      }
+    },
+    {
+      "id": "figstrike",
+      "name": "FigStrike",
+      "tagline": "UI design, prototyping, and component systems",
+      "origin": "PWDS Strike",
+      "publisher": "PWDS",
+      "installed": false,
+      "installedVersion": null,
+      "availableVersion": "0.7.0",
+      "pinnedVersion": null,
+      "downloadsLabel": "19.5k",
+      "sizeMb": 136,
+      "channel": "Stable",
+      "transfer": {
+        "kind": "Available"
+      }
+    },
+    {
+      "id": "audiostrike",
+      "name": "AudioStrike",
+      "tagline": "Multitrack DAW, audio mixing, and WAV mastering",
+      "origin": "PWDS Strike",
+      "publisher": "PWDS",
+      "installed": false,
+      "installedVersion": null,
+      "availableVersion": "0.8.1",
+      "pinnedVersion": null,
+      "downloadsLabel": "17.3k",
+      "sizeMb": 153,
+      "channel": "Stable",
+      "transfer": {
+        "kind": "Available"
+      }
+    },
+    {
+      "id": "cadstrike",
+      "name": "CADStrike",
+      "tagline": "2D/3D parametric CAD drafting and DWG drawings",
+      "origin": "PWDS Strike",
+      "publisher": "PWDS",
+      "installed": true,
+      "installedVersion": "0.5.0",
+      "availableVersion": null,
+      "pinnedVersion": null,
+      "downloadsLabel": null,
+      "sizeMb": 152,
+      "channel": "Stable",
+      "transfer": {
+        "kind": "Ready"
+      }
+    },
+    {
+      "id": "modelstrike",
+      "name": "ModelStrike",
+      "tagline": "3D mesh modeling, inspection, and asset authoring",
+      "origin": "PWDS Strike",
+      "publisher": "PWDS",
+      "installed": false,
+      "installedVersion": null,
+      "availableVersion": "0.3.2",
+      "pinnedVersion": null,
+      "downloadsLabel": "15.8k",
+      "sizeMb": 170,
+      "channel": "Stable",
+      "transfer": {
+        "kind": "Available"
+      }
+    },
+    {
+      "id": "fontstrike",
+      "name": "FontStrike",
+      "tagline": "Native UFO typeface design and glyph editor",
+      "origin": "PWDS Strike",
+      "publisher": "PWDS",
+      "installed": false,
+      "installedVersion": null,
+      "availableVersion": "0.4.3",
+      "pinnedVersion": null,
+      "downloadsLabel": "14.1k",
+      "sizeMb": 187,
+      "channel": "Stable",
+      "transfer": {
+        "kind": "Available"
+      }
+    },
+    {
+      "id": "mediastrike",
+      "name": "MediaStrike",
+      "tagline": "Fast native media playback and stream review",
+      "origin": "PWDS Strike",
+      "publisher": "PWDS",
+      "installed": false,
+      "installedVersion": null,
+      "availableVersion": "0.5.0",
+      "pinnedVersion": null,
+      "downloadsLabel": "12.9k",
+      "sizeMb": 204,
+      "channel": "Stable",
+      "transfer": {
+        "kind": "Available"
+      }
+    },
+    {
+      "id": "streamstrike",
+      "name": "StreamStrike",
+      "tagline": "Live streaming, scene switching, and capture studio",
+      "origin": "PWDS Strike",
+      "publisher": "PWDS",
+      "installed": false,
+      "installedVersion": null,
+      "availableVersion": "0.6.1",
+      "pinnedVersion": null,
+      "downloadsLabel": "11.4k",
+      "sizeMb": 221,
+      "channel": "Stable",
+      "transfer": {
+        "kind": "Available"
+      }
+    },
+    {
+      "id": "gridstrike",
+      "name": "GridStrike",
+      "tagline": "Spreadsheets, formulas, tables, and XLSX workbooks",
+      "origin": "PWDS Strike",
+      "publisher": "PWDS",
+      "installed": false,
+      "installedVersion": null,
+      "availableVersion": "0.7.2",
+      "pinnedVersion": null,
+      "downloadsLabel": "10.6k",
+      "sizeMb": 238,
+      "channel": "Stable",
+      "transfer": {
+        "kind": "Available"
+      }
+    },
+    {
+      "id": "wordstrike",
+      "name": "WordStrike",
+      "tagline": "Rich document writing, styling, and publishing",
+      "origin": "PWDS Strike",
+      "publisher": "PWDS",
+      "installed": false,
+      "installedVersion": null,
+      "availableVersion": "0.8.3",
+      "pinnedVersion": null,
+      "downloadsLabel": "9.8k",
+      "sizeMb": 75,
+      "channel": "Stable",
+      "transfer": {
+        "kind": "Available"
+      }
+    },
+    {
+      "id": "slidestrike",
+      "name": "SlideStrike",
+      "tagline": "Presentations, slide decks, and speaker layouts",
+      "origin": "PWDS Strike",
+      "publisher": "PWDS",
+      "installed": false,
+      "installedVersion": null,
+      "availableVersion": "0.3.0",
+      "pinnedVersion": null,
+      "downloadsLabel": "9.1k",
+      "sizeMb": 92,
+      "channel": "Stable",
+      "transfer": {
+        "kind": "Available"
+      }
+    },
+    {
+      "id": "pdfstrike",
+      "name": "PDFStrike",
+      "tagline": "PDF page editing, review annotations, and forms",
+      "origin": "PWDS Strike",
+      "publisher": "PWDS",
+      "installed": false,
+      "installedVersion": null,
+      "availableVersion": "0.4.1",
+      "pinnedVersion": null,
+      "downloadsLabel": "8.4k",
+      "sizeMb": 109,
+      "channel": "Stable",
+      "transfer": {
+        "kind": "Available"
+      }
+    },
+    {
+      "id": "notestrike",
+      "name": "NoteStrike",
+      "tagline": "Linked Markdown knowledge base and fast search",
+      "origin": "PWDS Strike",
+      "publisher": "PWDS",
+      "installed": false,
+      "installedVersion": null,
+      "availableVersion": "0.5.2",
+      "pinnedVersion": null,
+      "downloadsLabel": "7.9k",
+      "sizeMb": 126,
+      "channel": "Stable",
+      "transfer": {
+        "kind": "Available"
+      }
+    },
+    {
+      "id": "codestrike",
+      "name": "CodeStrike",
+      "tagline": "Native code editor and developer workspace",
+      "origin": "PWDS Strike",
+      "publisher": "PWDS",
+      "installed": true,
+      "installedVersion": "0.4.2",
+      "availableVersion": null,
+      "pinnedVersion": null,
+      "downloadsLabel": null,
+      "sizeMb": 118,
+      "channel": "Stable",
+      "transfer": {
+        "kind": "Ready"
+      }
+    },
+    {
+      "id": "demostrike",
+      "name": "DemoStrike",
+      "tagline": "CS2 demo review, grenade discovery, and HLAE capture",
+      "origin": "PWDS Strike",
+      "publisher": "PWDS",
+      "installed": true,
+      "installedVersion": "0.7.3",
+      "availableVersion": null,
+      "pinnedVersion": null,
+      "downloadsLabel": null,
+      "sizeMb": 144,
+      "channel": "Stable",
+      "transfer": {
+        "kind": "Ready"
+      }
+    },
+    {
+      "id": "replaystrike",
+      "name": "ReplayStrike",
+      "tagline": "Instant gameplay replay capture and clip review",
+      "origin": "PWDS Strike",
+      "publisher": "PWDS",
+      "installed": false,
+      "installedVersion": null,
+      "availableVersion": "0.6.3",
+      "pinnedVersion": null,
+      "downloadsLabel": "7.2k",
+      "sizeMb": 143,
+      "channel": "Stable",
+      "transfer": {
+        "kind": "Available"
+      }
+    },
+    {
+      "id": "skinstrike",
+      "name": "SkinStrike",
+      "tagline": "Layered CS2 weapon finish authoring and PNG export",
+      "origin": "PWDS Strike",
+      "publisher": "PWDS",
+      "installed": false,
+      "installedVersion": null,
+      "availableVersion": "0.7.0",
+      "pinnedVersion": null,
+      "downloadsLabel": "6.8k",
+      "sizeMb": 160,
+      "channel": "Stable",
+      "transfer": {
+        "kind": "Available"
+      }
+    },
+    {
+      "id": "mapstrike",
+      "name": "MapStrike",
+      "tagline": "Level blockout modeling and OBJ/VMAP export",
+      "origin": "PWDS Strike",
+      "publisher": "PWDS",
+      "installed": false,
+      "installedVersion": null,
+      "availableVersion": "0.8.1",
+      "pinnedVersion": null,
+      "downloadsLabel": "6.1k",
+      "sizeMb": 177,
+      "channel": "Stable",
+      "transfer": {
+        "kind": "Available"
+      }
+    },
+    {
+      "id": "gamestrike",
+      "name": "GameStrike",
+      "tagline": "Game prototyping, scene tools, and asset pipeline",
+      "origin": "PWDS Strike",
+      "publisher": "PWDS",
+      "installed": false,
+      "installedVersion": null,
+      "availableVersion": "0.3.2",
+      "pinnedVersion": null,
+      "downloadsLabel": "5.7k",
+      "sizeMb": 194,
+      "channel": "Stable",
+      "transfer": {
+        "kind": "Available"
+      }
+    },
+    {
+      "id": "hungerstrike",
+      "name": "HungerStrike",
+      "tagline": "Kitchen inventory, grocery receipts, and pantry tracker",
+      "origin": "PWDS Strike",
+      "publisher": "PWDS",
+      "installed": false,
+      "installedVersion": null,
+      "availableVersion": "0.4.3",
+      "pinnedVersion": null,
+      "downloadsLabel": "5.3k",
+      "sizeMb": 211,
+      "channel": "Stable",
+      "transfer": {
+        "kind": "Available"
+      }
+    },
+    {
+      "id": "skystrike",
+      "name": "SkyStrike",
+      "tagline": "Ultra-low-latency native voice and vision desktop AI control",
+      "origin": "PWDS Strike",
+      "publisher": "PWDS",
+      "installed": false,
+      "installedVersion": null,
+      "availableVersion": "0.5.0",
+      "pinnedVersion": null,
+      "downloadsLabel": "4.9k",
+      "sizeMb": 228,
+      "channel": "Stable",
+      "transfer": {
+        "kind": "Paused",
+        "percent": 38
+      }
+    }
   ],
-  "nightlyApps": [
-    { "id": "anicraft-nightly", "name": "AniCraft", "buildHash": "e75761a", "buildDate": "29 Nov 2026", "sizeMb": 68, "installed": false, "mcpAllowed": false, "transfer": { "kind": "Available" } },
-    { "id": "photocraft-nightly", "name": "PhotoCraft", "buildHash": "e0b1d8f", "buildDate": "29 Nov 2026", "sizeMb": 312, "installed": true, "mcpAllowed": false, "transfer": { "kind": "Ready", "pinned": false } },
-    { "id": "figcraft-nightly", "name": "FigCraft", "buildHash": "1a7c79e", "buildDate": "29 Nov 2026", "sizeMb": 124, "installed": true, "mcpAllowed": false, "transfer": { "kind": "Ready", "pinned": false } }
-  ],
+  "nightlyApps": [],
   "fonts": [
-    { "family": "Inter",            "category": "Sans serif", "stylesCount": 18, "variable": true,  "source": "Google Fonts", "script": "Latin", "installed": true,  "favourite": true },
-    { "family": "Montserrat",       "category": "Sans serif", "stylesCount": 18, "variable": true,  "source": "Google Fonts", "script": "Latin", "installed": true,  "favourite": false },
-    { "family": "Merriweather",     "category": "Serif",      "stylesCount": 8,  "variable": false, "source": "Google Fonts", "script": "Latin", "installed": false, "favourite": false },
-    { "family": "JetBrains Mono",   "category": "Monospace",  "stylesCount": 8,  "variable": true,  "source": "Google Fonts", "script": "Latin", "installed": false, "favourite": false },
-    { "family": "DM Sans",          "category": "Sans serif", "stylesCount": 12, "variable": true,  "source": "Google Fonts", "script": "Latin", "installed": false, "favourite": false },
-    { "family": "Figtree",          "category": "Sans serif", "stylesCount": 14, "variable": true,  "source": "Google Fonts", "script": "Latin", "installed": false, "favourite": true },
-    { "family": "Playfair Display", "category": "Serif",      "stylesCount": 12, "variable": true,  "source": "Google Fonts", "script": "Latin", "installed": false, "favourite": false },
-    { "family": "Lato",             "category": "Sans serif", "stylesCount": 10, "variable": false, "source": "Google Fonts", "script": "Latin", "installed": true,  "favourite": false },
-    { "family": "Source Serif 4",   "category": "Serif",      "stylesCount": 16, "variable": true,  "source": "Google Fonts", "script": "Latin", "installed": false, "favourite": false },
-    { "family": "Nunito Sans",      "category": "Sans serif", "stylesCount": 14, "variable": true,  "source": "Google Fonts", "script": "Latin", "installed": false, "favourite": false },
-    { "family": "Poppins",          "category": "Sans serif", "stylesCount": 18, "variable": true,  "source": "Google Fonts", "script": "Latin", "installed": true,  "favourite": false },
-    { "family": "Liberation Mono",  "category": "Monospace",  "stylesCount": 4,  "variable": false, "source": "Google Fonts", "script": "Latin", "installed": false, "favourite": false }
+    {
+      "family": "Inter",
+      "category": "Sans serif",
+      "stylesCount": 18,
+      "variable": true,
+      "source": "Google Fonts",
+      "script": "Latin",
+      "installed": true,
+      "favourite": true
+    },
+    {
+      "family": "Montserrat",
+      "category": "Sans serif",
+      "stylesCount": 18,
+      "variable": true,
+      "source": "Google Fonts",
+      "script": "Latin",
+      "installed": true,
+      "favourite": false
+    },
+    {
+      "family": "Merriweather",
+      "category": "Serif",
+      "stylesCount": 8,
+      "variable": false,
+      "source": "Google Fonts",
+      "script": "Latin",
+      "installed": false,
+      "favourite": false
+    },
+    {
+      "family": "JetBrains Mono",
+      "category": "Monospace",
+      "stylesCount": 8,
+      "variable": true,
+      "source": "Google Fonts",
+      "script": "Latin",
+      "installed": false,
+      "favourite": true
+    },
+    {
+      "family": "DM Sans",
+      "category": "Sans serif",
+      "stylesCount": 12,
+      "variable": true,
+      "source": "Google Fonts",
+      "script": "Latin",
+      "installed": false,
+      "favourite": false
+    },
+    {
+      "family": "Figtree",
+      "category": "Sans serif",
+      "stylesCount": 14,
+      "variable": true,
+      "source": "Google Fonts",
+      "script": "Latin",
+      "installed": false,
+      "favourite": true
+    },
+    {
+      "family": "Playfair Display",
+      "category": "Serif",
+      "stylesCount": 12,
+      "variable": true,
+      "source": "Google Fonts",
+      "script": "Latin",
+      "installed": false,
+      "favourite": false
+    },
+    {
+      "family": "Lato",
+      "category": "Sans serif",
+      "stylesCount": 10,
+      "variable": false,
+      "source": "Google Fonts",
+      "script": "Latin",
+      "installed": true,
+      "favourite": false
+    },
+    {
+      "family": "Source Serif 4",
+      "category": "Serif",
+      "stylesCount": 16,
+      "variable": true,
+      "source": "Google Fonts",
+      "script": "Latin",
+      "installed": false,
+      "favourite": false
+    },
+    {
+      "family": "Nunito Sans",
+      "category": "Sans serif",
+      "stylesCount": 14,
+      "variable": true,
+      "source": "Google Fonts",
+      "script": "Latin",
+      "installed": false,
+      "favourite": false
+    },
+    {
+      "family": "Poppins",
+      "category": "Sans serif",
+      "stylesCount": 18,
+      "variable": true,
+      "source": "Google Fonts",
+      "script": "Latin",
+      "installed": true,
+      "favourite": false
+    },
+    {
+      "family": "Liberation Mono",
+      "category": "Monospace",
+      "stylesCount": 4,
+      "variable": false,
+      "source": "Google Fonts",
+      "script": "Latin",
+      "installed": false,
+      "favourite": false
+    }
   ],
-  "extensions": [
-    { "id": "grainroom",    "name": "Grainroom",    "kind": "Plugin",  "tagline": "Analogue film grain and halation shader", "author": "Alex Chen", "official": false, "rating": 4.5, "reviewCount": 18, "downloadsLabel": "12.4k", "sizeLabel": "8.6 MB",  "version": "0.4.2", "updateVersion": null,    "worksWith": ["PhotoCraft", "LightCraft"], "sandboxed": true, "installed": true,  "featured": true },
-    { "id": "nord-night",   "name": "Nord Night",   "kind": "Theme",   "tagline": "Low-contrast arctic slate palette",       "author": "ThemeCraft", "official": true, "rating": 4.9, "reviewCount": 42, "downloadsLabel": "28.4k", "sizeLabel": "190 KB",  "version": "2.0.1", "updateVersion": null,    "worksWith": ["All Craft apps"],           "sandboxed": true, "installed": true,  "featured": false },
-    { "id": "film-grain",   "name": "Film Grain",   "kind": "Plugin",  "tagline": "35mm & 16mm photographic grain overlays", "author": "ArtCraft",   "official": true, "rating": 4.8, "reviewCount": 35, "downloadsLabel": "24.1k", "sizeLabel": "6.4 MB",  "version": "1.2.0", "updateVersion": null,    "worksWith": ["PhotoCraft", "LightCraft"], "sandboxed": true, "installed": true,  "featured": false },
-    { "id": "ink-brushes",  "name": "Ink Brushes",  "kind": "Brushes", "tagline": "Pressure-sensitive technical and sumi ink set", "author": "ArtCraft", "official": true, "rating": 4.7, "reviewCount": 29, "downloadsLabel": "19.2k", "sizeLabel": "14.8 MB", "version": "0.9.0", "updateVersion": "1.0.0", "worksWith": ["PhotoCraft", "DesignCraft"], "sandboxed": true, "installed": true, "featured": false },
-    { "id": "vectorkit",    "name": "Vectorkit",    "kind": "Plugin",  "tagline": "Boolean path helpers and grid snapping tools", "author": "Riley Studio", "official": false, "rating": 4.3, "reviewCount": 14, "downloadsLabel": "6.4k", "sizeLabel": "4.2 MB", "version": "1.1.0", "updateVersion": null, "worksWith": ["VectorCraft", "FigCraft"], "sandboxed": true, "installed": false, "featured": false },
-    { "id": "batchcraft",   "name": "Batchcraft",   "kind": "Plugin",  "tagline": "Rule-based export queues and watermark presets", "author": "Tangency Labs", "official": false, "rating": 4.4, "reviewCount": 11, "downloadsLabel": "4.8k", "sizeLabel": "3.1 MB", "version": "0.8.0", "updateVersion": null, "worksWith": ["PhotoCraft"], "sandboxed": true, "installed": false, "featured": false },
-    { "id": "paper-ink",    "name": "Paper & Ink",  "kind": "Theme",   "tagline": "Warm editorial light palette via ThemeCraft", "author": "ArtCraft", "official": true, "rating": 4.6, "reviewCount": 21, "downloadsLabel": "11.6k", "sizeLabel": "180 KB", "version": "1.0.0", "updateVersion": null, "worksWith": ["All Craft apps"], "sandboxed": true, "installed": false, "featured": false },
-    { "id": "analogue-luts","name": "Analogue LUTs","kind": "Presets", "tagline": "24 cinema print film color grading transforms", "author": "ArtCraft", "official": true, "rating": 4.8, "reviewCount": 31, "downloadsLabel": "22.1k", "sizeLabel": "18.4 MB", "version": "1.3.0", "updateVersion": null, "worksWith": ["FilmCraft", "PhotoCraft"], "sandboxed": true, "installed": false, "featured": false }
-  ],
-  "announcements": [
-    { "id": "ann-themes", "title": "A new way to personalise ArtCraft", "body": "Apply one theme across your Craft apps. Explore themes in Extensions.", "unread": true, "targetRoute": "/extensions/discover" },
-    { "id": "ann-fonts",  "title": "Find the right font",               "body": "Preview families with your own text and install the fonts you need.",    "unread": true, "targetRoute": "/fonts" }
-  ],
+  "extensions": [],
+  "announcements": [],
   "settings": {
-    "general": { "language": "Automatic", "keepInTray": true, "openOnCurrentDesktop": true, "hideCommunityApps": false, "startWithWindows": false },
-    "updates": { "checkFrequency": "Daily", "autoInstall": true, "notifyWhenReady": true, "defaultChannel": "Stable" },
-    "appearance": { "mode": "Dark", "theme": "ArtCraft", "density": "Comfortable", "textScalePct": 100, "iconSize": "Medium", "updateAppShortcuts": true },
-    "storage": { "cacheGb": 1.2, "keepOldVersions": true, "appsDir": "C:\\Program Files\\ArtCraft", "cacheDir": "%LOCALAPPDATA%\\ArtCraft\\cache", "modelsDir": "%LOCALAPPDATA%\\ArtCraft\\models" },
-    "aiAgents": { "enabled": true, "appAccessMode": "All installed apps", "addedClients": ["Claude", "Antigravity", "Hermes"] },
-    "aiConnections": { "featureFlagEnabled": false, "defaultProvider": "ArtCraft API" },
-    "fonts": { "allowDownloads": true, "showPreviews": true, "previewServer": "Default", "craftAppsOnly": false },
-    "extensions": { "autoUpdate": true, "sandboxAlwaysOn": true, "extraPluginFolder": null },
-    "advanced": { "nightlyEnabled": false, "nightlyMcpAllowed": false, "proxy": "System" }
+    "general": {
+      "language": "Automatic",
+      "keepInTray": true,
+      "openOnCurrentDesktop": true,
+      "hideCommunityApps": false,
+      "startWithWindows": false
+    },
+    "updates": {
+      "checkFrequency": "Daily",
+      "autoInstall": false,
+      "notifyWhenReady": true,
+      "defaultChannel": "Stable"
+    },
+    "appearance": {
+      "mode": "Dark",
+      "theme": "Modern",
+      "density": "Comfortable",
+      "textScalePct": 100,
+      "iconSize": "Medium",
+      "updateAppShortcuts": true
+    },
+    "storage": {
+      "cacheGb": 0.4,
+      "keepOldVersions": true,
+      "appsDir": "C:\\Dev\\apps",
+      "cacheDir": "%APPDATA%\\PWDS-Strike-Launcher\\cache",
+      "modelsDir": "%APPDATA%\\PWDS-Strike-Launcher\\models"
+    },
+    "aiAgents": {
+      "enabled": false,
+      "appAccessMode": "All installed apps",
+      "addedClients": []
+    },
+    "aiConnections": {
+      "featureFlagEnabled": false,
+      "defaultProvider": "Local"
+    },
+    "fonts": {
+      "allowDownloads": true,
+      "showPreviews": true,
+      "previewServer": "None",
+      "craftAppsOnly": false
+    },
+    "extensions": {
+      "autoUpdate": false,
+      "sandboxAlwaysOn": true,
+      "extraPluginFolder": null
+    },
+    "advanced": {
+      "nightlyEnabled": false,
+      "nightlyMcpAllowed": false,
+      "proxy": "System"
+    }
   }
 }
