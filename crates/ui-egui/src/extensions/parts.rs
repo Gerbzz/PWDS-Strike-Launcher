@@ -188,7 +188,7 @@ impl Extensions {
             // own name when the popover test in tests/ui.rs can change with it.
             filter_panel::choice(ui, tl!("Works with app"), tl!("All"), &mut self.host, hosts.into_iter().map(|host| (host.clone(), host)));
             ui.add_space(10.0);
-            filter_panel::label(ui, tl!("Publisher (craft.ing)"));
+            filter_panel::label(ui, tl!("Publisher"));
             ui.add_space(5.0);
             let publishers = [(None, tl!("All")), (Some(true), tl!("Official")), (Some(false), tl!("Community"))];
             filter_panel::segments(ui, &mut self.publisher, &publishers);
@@ -209,7 +209,7 @@ impl Extensions {
         });
         // The page stores how many listings pass the filters when it draws them.
         let matching = ui.data(|d| d.get_temp::<usize>(egui::Id::unique("extensions-matching"))).unwrap_or_default();
-        filter_panel::footer(ui, &fmt(tl!("{count} matching on craft.ing"), &[("count", &matching.to_string())]));
+        filter_panel::footer(ui, &fmt(tl!("{count} matching extensions"), &[("count", &matching.to_string())]));
     }
 
     /// The list view: one row per listing in the frame, heading row and dividers every table
@@ -354,8 +354,14 @@ impl Extensions {
                         *detail = Some((item.namespace.handle.clone(), item.path_slug.clone()));
                     }
                     if let Some(url) = item.project_page()
-                        && widgets::labelled_button(ui, "craft.ing ↗", &format!("craft.ing ↗ · {}", item.name), widgets::Kind::Secondary, 0.0)
-                            .clicked()
+                        && widgets::external_button(
+                            ui,
+                            tl!("Project page"),
+                            &format!("{} · {}", tl!("Project page"), item.name),
+                            widgets::Kind::Secondary,
+                            0.0,
+                        )
+                        .clicked()
                     {
                         widgets::open_external_link(ui.ctx(), &url);
                     }
@@ -368,10 +374,8 @@ impl Extensions {
         });
     }
     pub(super) fn project_link(ui: &mut Ui, item: &artcraft_launcher_core::extensions::Listing) {
-        if let Some(url) = item.project_page()
-            && ui.link("craft.ing ↗").accessible_name(format!("craft.ing ↗ · {}", item.name)).clicked()
-        {
-            widgets::open_external_link(ui.ctx(), &url);
+        if let Some(url) = item.project_page() {
+            widgets::hud_link(ui, tl!("Project page"), &url);
         }
     }
 }

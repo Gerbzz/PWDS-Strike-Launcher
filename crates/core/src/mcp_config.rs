@@ -5,7 +5,7 @@ use serde_json::{Value, json};
 
 /// The name the gateway's entry has in a client's configuration. Clients show it as the
 /// integration's name, so it is the suite's name.
-pub const SERVER_KEY: &str = "ArtCraft";
+pub const SERVER_KEY: &str = "PWDS-Strike";
 
 /// A configuration format MCP clients read.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -49,7 +49,7 @@ pub fn mcp_config(format: McpConfigFormat, gateway: &str) -> String {
 mod tests {
     use super::*;
 
-    const GW: &str = r"C:\Users\a b\AppData\Local\ArtCraft\mcp\bin\craft-ai-mcp.exe";
+    const GW: &str = r"C:\Users\a b\AppData\Local\PWDS-Strike-Launcher\mcp\bin\craft-ai-mcp.exe";
 
     #[test]
     fn json_formats_name_the_gateway_with_stdio() {
@@ -65,8 +65,8 @@ mod tests {
     #[test]
     fn codex_toml_escapes_the_path() {
         let t = mcp_config(McpConfigFormat::CodexToml, GW);
-        assert!(t.starts_with("[mcp_servers.ArtCraft]\n"), "{t}");
-        assert!(t.contains(r#"command = "C:\\Users\\a b\\AppData\\Local\\ArtCraft\\mcp\\bin\\craft-ai-mcp.exe""#), "{t}");
+        assert!(t.starts_with("[mcp_servers.PWDS-Strike]\n"), "{t}");
+        assert!(t.contains(r#"command = "C:\\Users\\a b\\AppData\\Local\\PWDS-Strike-Launcher\\mcp\\bin\\craft-ai-mcp.exe""#), "{t}");
         assert!(t.contains("args = [\"--stdio\"]"), "{t}");
         let quoted = mcp_config(McpConfigFormat::CodexToml, "/opt/a\"b/craft-ai-mcp");
         assert!(quoted.contains(r#"command = "/opt/a\"b/craft-ai-mcp""#), "{quoted}");

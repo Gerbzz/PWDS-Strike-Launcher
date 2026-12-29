@@ -576,7 +576,7 @@ pub fn set_client(client: McpClient, added: bool) -> Result<(), String> {
     }
     let _guard = lock();
     if !enabled(&dir) {
-        return Err("turn on \"Allow MCP connections to Craft apps\" first".into());
+        return Err("turn on \"Allow MCP connections to PWDS Strike apps\" first".into());
     }
     let copy = gateway_copy(&dir);
     let gateway = match locate_gateway() {

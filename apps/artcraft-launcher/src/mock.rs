@@ -366,6 +366,10 @@ impl Host for PreviewHost {
 }
 impl eframe::App for Preview {
     fn raw_input_hook(&mut self, ctx: &egui::Context, input: &mut egui::RawInput) {
+        if self.capture.is_some() || self.waiting.is_some() {
+            input.events.retain(|ev| !matches!(ev, egui::Event::PointerMoved(_) | egui::Event::MouseMoved(_)));
+            input.events.push(egui::Event::PointerGone);
+        }
         self.ui.raw_input(ctx, input);
     }
     fn logic(&mut self, ctx: &egui::Context, _: &mut eframe::Frame) {

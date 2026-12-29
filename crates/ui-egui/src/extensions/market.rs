@@ -71,7 +71,7 @@ pub(super) fn storefront(ui: &mut Ui, items: &[Listing], visible: &[&Listing], t
         ui.columns(2, |columns| {
             if let [rated, fresh] = columns {
                 chart(rated, t, thumbs, tl!("Top rated"), &top[..top.len().min(CHART_ROWS)], picks.detail);
-                chart(fresh, t, thumbs, tl!("New on craft.ing"), &visible[..visible.len().min(CHART_ROWS)], picks.detail);
+                chart(fresh, t, thumbs, tl!("New releases"), &visible[..visible.len().min(CHART_ROWS)], picks.detail);
             }
         });
     }
@@ -97,7 +97,7 @@ pub(super) fn storefront(ui: &mut Ui, items: &[Listing], visible: &[&Listing], t
         None => Vec::new(),
     };
     if !fresh.is_empty() {
-        rail(ui, (t, thumbs), tl!("New on craft.ing"), &fresh, (&layout, picks.size), true, picks.detail);
+        rail(ui, (t, thumbs), tl!("New releases"), &fresh, (&layout, picks.size), true, picks.detail);
     }
     // The group with the most listings leads; groups that tie keep their alphabetical order.
     let mut groups: Vec<_> = groups.into_iter().collect();

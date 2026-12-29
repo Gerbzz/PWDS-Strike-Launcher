@@ -277,10 +277,17 @@ fn name(ui: &mut Ui, item: &Listing, size: f32, scene: &Scene<'_>) {
     }
 }
 
-/// The two things a listing can do: open its page on craft.ing, when it has one, and View details.
+/// The two things a listing can do: open its project page, when it has one, and View details.
 fn actions(ui: &mut Ui, item: &Listing, detail: &mut Option<(String, String)>) {
     if let Some(url) = item.project_page()
-        && widgets::labelled_button(ui, "craft.ing ↗", &format!("craft.ing ↗ · {}", item.name), widgets::Kind::Primary, 120.0).clicked()
+        && widgets::external_button(
+            ui,
+            tl!("Project page"),
+            &format!("{} · {}", tl!("Project page"), item.name),
+            widgets::Kind::Primary,
+            132.0,
+        )
+        .clicked()
     {
         widgets::open_external_link(ui.ctx(), &url);
     }
@@ -361,7 +368,7 @@ fn foot(ui: &mut Ui, scene: &Scene<'_>, state: &mut Stage, detail: &mut Option<(
                 turners(ui, scene, state);
                 ui.add_space(12.0);
             }
-            let site = if item.project_page().is_some() { widgets::button_width(ui, "craft.ing ↗", 120.0) + 10.0 } else { 0.0 };
+            let site = if item.project_page().is_some() { widgets::external_button_width(ui, tl!("Project page"), 132.0) + 10.0 } else { 0.0 };
             let text_width = (ui.available_width() - site - widgets::button_width(ui, tl!("View details"), 120.0) - 24.0).max(160.0);
             ui.vertical(|ui| {
                 ui.set_width(text_width);

@@ -1,6 +1,7 @@
 //! The signed notices file from getartcraft.com: fetched at launch and at most every
 //! [`REFRESH`] after. The latest verified copy is kept in memory and on disk, and verified again,
 //! with its dates read afresh, every time it is served.
+#![allow(dead_code)]
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, PoisonError};
 use std::time::{Duration, Instant};

@@ -100,10 +100,15 @@ impl LauncherUi {
                     self.settings.text_scale_pct = Some(pct);
                 }
             });
+            let show_nightly = self.nightly.available() || self.settings.nightly_enabled;
             setting_row(
                 ui,
                 tl!("Icon size"),
-                tl!("Sets app icon size on cards in Apps and Nightly. The View button in Apps sets it too."),
+                if show_nightly {
+                    tl!("Sets app icon size on cards in Apps and Nightly. The View button in Apps sets it too.")
+                } else {
+                    tl!("Sets app icon size on cards in Apps. The View button in Apps sets it too.")
+                },
                 |ui, _| {
                     let sizes = [IconSize::Small, IconSize::Medium, IconSize::Large].map(|size| (size, cell(icon_size_label(size))));
                     widgets::cells_filled(ui, &mut self.settings.icon_size, &sizes, &[crate::settings_dialog::choice(ui, 3); 3]);

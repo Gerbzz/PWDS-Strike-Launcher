@@ -40,7 +40,7 @@ impl LauncherUi {
                 self.set_page(crate::Page::Extensions);
             }
             ui.add_space(8.0);
-            widgets::hud_link(ui, "craft.ing", "https://craft.ing");
+            widgets::hud_link(ui, "PWDS Strike on GitHub", artcraft_launcher_core::catalog::GITHUB_URL);
         });
     }
 }

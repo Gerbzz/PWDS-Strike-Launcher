@@ -20,6 +20,7 @@ pub struct Shot {
     pub caption: &'static str,
 }
 
+#[cfg(test)]
 const fn shot(key: &'static str, caption: &'static str) -> Shot {
     Shot { key, caption }
 }

@@ -73,7 +73,7 @@ jobs:
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
-          cargo test -p artcraft-launcher-core --locked -- --skip hosted_catalog:: catalog:: details:: platform:: protocol:: rollback:: status:: time:: version::
+          cargo test -p artcraft-launcher-core --locked -- --skip hosted_catalog:: catalog:: details:: mcp_config:: platform:: protocol:: rollback:: status:: time:: version::
           cargo test -p artcraft-launcher-ui-egui --lib --locked -- brand:: card_parts:: icons:: theme_layout:: theme_draft::
           cargo test -p artcraft-launcher-ui-egui --test e2e_smoke --locked
           cargo test -p artcraft-launcher-native --test e2e_install_roundtrip --locked

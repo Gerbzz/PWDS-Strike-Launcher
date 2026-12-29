@@ -521,7 +521,7 @@ impl FontGrid {
                     self.message = match result {
                         Ok(Installed::Done) => None,
                         Ok(Installed::CopyRefused) => {
-                            Some(tl!("Installed for the Craft apps only: the copy into the system font folder was refused").to_owned())
+                            Some(tl!("Installed for PWDS Strike apps only: the copy into the system font folder was refused").to_owned())
                         }
                         Ok(Installed::Gone) => Some(tl!("The font is no longer installed, so it was not shared").to_owned()),
                         Err(error) => Some(error),
@@ -550,18 +550,34 @@ impl FontGrid {
             shown
         });
         ui.horizontal_wrapped(|ui| {
-            let count = self.families.iter().filter(|f| f.installed).count();
+            let total_count = self.families.len();
+            let installed_count = self.families.iter().filter(|f| f.installed).count();
+            let fav_count = self.families.iter().filter(|f| settings.favourites.contains(&f.family)).count();
             crate::bar::tabs(
                 ui,
                 &mut self.section,
                 &[
-                    (Section::All, crate::widgets::Cell { label: tl!("All fonts"), count: None, tip: tl!("All fonts") }),
+                    (
+                        Section::All,
+                        crate::widgets::Cell { label: tl!("All fonts"), count: (!pending).then_some((total_count, None)), tip: tl!("All fonts") },
+                    ),
                     // No count until the installed fonts are marked: zero would be wrong.
                     (
                         Section::Installed,
-                        crate::widgets::Cell { label: tl!("Installed"), count: (!pending).then_some((count, None)), tip: tl!("Installed") },
+                        crate::widgets::Cell {
+                            label: tl!("Installed"),
+                            count: (!pending).then_some((installed_count, None)),
+                            tip: tl!("Installed"),
+                        },
                     ),
-                    (Section::Favourites, crate::widgets::Cell { label: tl!("Favorites"), count: None, tip: tl!("Favorites") }),
+                    (
+                        Section::Favourites,
+                        crate::widgets::Cell {
+                            label: tl!("Favorites"),
+                            count: (!pending).then_some((fav_count, None)),
+                            tip: tl!("Favorites"),
+                        },
+                    ),
                 ],
             );
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {

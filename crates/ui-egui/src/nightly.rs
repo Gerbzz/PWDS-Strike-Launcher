@@ -343,7 +343,7 @@ pub(crate) struct NightlyState {
 impl NightlyState {
     pub fn new(backend: Option<Box<dyn Backend>>, platform: Option<Platform>) -> Self {
         // Without a nightly context the page already says installation is unavailable.
-        let available = backend.as_ref().is_none_or(|backend| backend.nightly_available());
+        let available = backend.as_ref().is_some_and(|backend| backend.nightly_available());
         Self {
             backend,
             available,

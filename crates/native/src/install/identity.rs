@@ -43,7 +43,7 @@ pub(super) fn check(facts: &dyn PackageFacts, file: &Path, app: &str, removed: &
     let shown = file.display();
     let root = facts.signing_root(file)?;
     if !root.eq_ignore_ascii_case(SIGNING_ROOT_SHA256) {
-        return Err(format!("{shown} isn't signed through the certificate service ArtCraft's packages use, so nothing was changed"));
+        return Err(format!("{shown} isn't signed through the certificate service PWDS Strike Launcher's packages use, so nothing was changed"));
     }
     // This decision is inside the helper's admission path, not only before its prompt.
     facts.check_revocation(file)?;

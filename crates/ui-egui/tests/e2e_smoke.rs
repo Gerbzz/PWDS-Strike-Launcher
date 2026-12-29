@@ -214,11 +214,14 @@ fn e2e_strike_catalog_has_all_27_apps_and_zero_dead_chrome() {
 fn e2e_search_view_cycle_pin_hide_and_empty_state_recovery() {
     let (mut harness, _sent) = build_harness(egui::Theme::Dark, false);
 
-    // Cycle Grid <-> Table view.
+    // Cycle Grid <-> Table view and verify Table shows real Available versions & zero ArtCraft leaks.
     assert_eq!(harness.state().as_ref().unwrap().settings.view, ViewMode::Grid);
     harness.state_mut().as_mut().unwrap().settings.view = ViewMode::Table;
     harness.run_steps(3);
-    assert!(collect_all_labels(&harness).join("\n").contains("PhotoStrike"));
+    let table_labels = collect_all_labels(&harness).join("\n");
+    assert!(table_labels.contains("PhotoStrike"));
+    assert!(table_labels.contains("0.3.0"), "Available rows in Table view must display available version under VERSION column");
+    assert!(!table_labels.contains("ArtCraft"), "zero ArtCraft leaks in Table view");
 
     harness.state_mut().as_mut().unwrap().settings.view = ViewMode::Grid;
     harness.run_steps(3);
@@ -291,6 +294,8 @@ fn e2e_details_drawer_roundtrip_across_strike_apps() {
     harness.get_by_label("Manage").click();
     harness.run_steps(3);
     let manage_text = collect_all_labels(&harness).join("\n");
+    assert!(manage_text.contains("PWDS Strike Launcher"), "Details > Manage must show Installed with: PWDS Strike Launcher");
+    assert!(!manage_text.contains("ArtCraft"), "Details > Manage must contain zero ArtCraft strings");
     assert!(manage_text.contains("Open") || manage_text.contains("Update") || manage_text.contains("Location"));
 
     // Escape closes the details drawer cleanly.
@@ -323,6 +328,25 @@ fn e2e_settings_persistence_live_preview_and_zero_fake_controls() {
         !appearance_text.contains("Themes saved here are not kept"),
         "native desktop/preview must not leak web-only ephemeral theme banner"
     );
+    assert!(!appearance_text.contains("Card gap preview"), "Card gap preview must not appear on Themes subpage");
+    assert!(!appearance_text.contains("and Nightly"), "disabled Nightly copy must not appear in Appearance");
+
+    // Verify MCP server key + read-only App access contract (zero 'ArtCraft', zero disabled Change stub).
+    assert_eq!(artcraft_launcher_core::mcp_config::SERVER_KEY, "PWDS-Strike");
+    assert!(!artcraft_launcher_core::mcp_config::mcp_config(
+        artcraft_launcher_core::mcp_config::McpConfigFormat::Json,
+        r"C:\PWDS\craft-ai-mcp.exe",
+    )
+    .contains("ArtCraft"));
+    if let Some(mcp_nav) = harness.query_by_label("MCP connections") {
+        mcp_nav.click();
+        harness.run_steps(4);
+        let mcp_text = collect_all_labels(&harness).join("\n");
+        assert!(!mcp_text.contains("Changing this comes later"), "dead App access stub must not render");
+        assert!(!mcp_text.contains("ArtCraft"), "zero ArtCraft leaks on MCP connections page");
+        harness.get_by_label("Appearance").click();
+        harness.run_steps(4);
+    }
 
     // Clicking live preview buttons updates live preview state (no longer no-ops!).
     harness.get_by_label("Update all").click();
@@ -353,6 +377,7 @@ fn e2e_settings_persistence_live_preview_and_zero_fake_controls() {
     let advanced_text = collect_all_labels(&harness).join("\n");
     assert!(advanced_text.contains("System proxy"), "Advanced must show read-only System proxy plate");
     assert!(!advanced_text.contains("Nightly channel"), "unavailable Nightly channel must stay hidden");
+    assert!(!advanced_text.contains("Nightly builds"), "unavailable Nightly builds sidebar row must stay hidden");
     assert!(!advanced_text.contains("Allow MCP connections for Nightly"), "stubbed Nightly MCP toggle must be gone");
 
     // Close Settings with Escape.

@@ -97,11 +97,17 @@ fn percent(ui: &mut Ui, pct: u16) {
 /// Card height: one slider with three fixed points, marked under the track (`card_style`). The
 /// helper names the shape at each of them, then says what a window one column wide does: there
 /// the slider changes nothing to see (`card_parts::card_row_height`), whatever its value.
-fn card_height_row(ui: &mut Ui, layout: &mut ThemeLayout) {
+fn card_height_row(ui: &mut Ui, layout: &mut ThemeLayout, show_nightly: bool) {
     use crate::card_style::{SHAPE, SQUARE};
     let (first, last) = (*SHAPE.start(), *SHAPE.end());
     let shape = match layout.card_shape_pct {
-        pct if pct == first => tl!("Cards have their original shape. Drag to make them taller in Apps and Nightly."),
+        pct if pct == first => {
+            if show_nightly {
+                tl!("Cards have their original shape. Drag to make them taller in Apps and Nightly.")
+            } else {
+                tl!("Cards have their original shape. Drag to make them taller in Apps.")
+            }
+        }
         SQUARE => tl!("Square cards (1:1)."),
         pct if pct >= last => tl!("Cards are as tall for their width as the original is wide for its height."),
         pct if pct < SQUARE => tl!("Between the original shape and square."),
@@ -130,7 +136,8 @@ impl LauncherUi {
         let shown = self.theme_to_edit(ui.ctx().theme() == egui::Theme::Dark);
         // No heading above the first card, as on every Settings page.
         self.settings_theme_editor(ui, shown.as_ref());
-        section_heading(ui, tl!("Cards"), tl!("In Apps and Nightly"));
+        let show_nightly = self.nightly.available() || self.settings.nightly_enabled;
+        section_heading(ui, tl!("Cards"), if show_nightly { tl!("In Apps and Nightly") } else { tl!("In Apps") });
         self.theme_cards(ui);
         section_heading(ui, tl!("Spacing"), tl!("In the whole launcher"));
         self.theme_spacing(ui);
@@ -141,34 +148,53 @@ impl LauncherUi {
     /// The theme's cards: their style, their height, their gap, the colour under the pointer and Compact cards.
     fn theme_cards(&mut self, ui: &mut Ui) {
         let mut layout = self.theme_layout_shown();
+        let show_nightly = self.nightly.available() || self.settings.nightly_enabled;
         rows_card(ui, |ui| {
             let looks = crate::card_style::CardLook::ALL.map(|look| (look, widgets::Cell { label: look.label(), tip: look.label(), count: None }));
             setting_row(
                 ui,
                 tl!("Card style"),
-                tl!("Classic puts the version and the GitHub link along the top of each card in Apps and Nightly."),
+                if show_nightly {
+                    tl!("Classic puts the version and the GitHub link along the top of each card in Apps and Nightly.")
+                } else {
+                    tl!("Classic puts the version and the GitHub link along the top of each card in Apps.")
+                },
                 |ui, _| {
                     widgets::cells_filled(ui, &mut layout.card_look, &looks, &[crate::settings_dialog::choice(ui, 2); 2]);
                 },
             );
-            card_height_row(ui, &mut layout);
-            setting_row(ui, tl!("Card gap"), tl!("Room between cards in Apps and Nightly. At 0% the cards share their edges."), |ui, label| {
-                let pct = &mut layout.card_gap_pct;
-                percent(ui, *pct);
-                crate::slider::slider(ui, pct, crate::card_style::GAP, 10.0, CONTROL_W - SLIDER_VALUE_W, label);
-            });
+            card_height_row(ui, &mut layout, show_nightly);
+            setting_row(
+                ui,
+                tl!("Card gap"),
+                if show_nightly {
+                    tl!("Room between cards in Apps and Nightly. At 0% the cards share their edges.")
+                } else {
+                    tl!("Room between cards in Apps. At 0% the cards share their edges.")
+                },
+                |ui, label| {
+                    let pct = &mut layout.card_gap_pct;
+                    percent(ui, *pct);
+                    crate::slider::slider(ui, pct, crate::card_style::GAP, 10.0, CONTROL_W - SLIDER_VALUE_W, label);
+                },
+            );
             switch_row(
                 ui,
                 &mut layout.card_colour_hover,
                 tl!("Color on hover"),
-                tl!("A card under the pointer takes its app's color in Apps and Nightly."),
+                if show_nightly {
+                    tl!("A card under the pointer takes its app's color in Apps and Nightly.")
+                } else {
+                    tl!("A card under the pointer takes its app's color in Apps.")
+                },
             );
             // A Classic card's strip is that style's own part, so a Compact card keeps it, and the
             // switch says so while the style is Classic.
-            let compact_help = if layout.card_look == crate::card_style::CardLook::Classic {
-                tl!("Cards in Apps and Nightly show only the top strip, the icon, the name and the buttons.")
-            } else {
-                tl!("Cards in Apps and Nightly show only the icon, the name and the buttons.")
+            let compact_help = match (layout.card_look == crate::card_style::CardLook::Classic, show_nightly) {
+                (true, true) => tl!("Cards in Apps and Nightly show only the top strip, the icon, the name and the buttons."),
+                (true, false) => tl!("Cards in Apps show only the top strip, the icon, the name and the buttons."),
+                (false, true) => tl!("Cards in Apps and Nightly show only the icon, the name and the buttons."),
+                (false, false) => tl!("Cards in Apps show only the icon, the name and the buttons."),
             };
             switch_row(ui, &mut layout.card_minimal, tl!("Compact cards"), compact_help);
         });

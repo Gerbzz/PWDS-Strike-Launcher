@@ -176,7 +176,9 @@ impl LauncherUi {
                     });
                 });
             }
-            fact(ui, tl!("Nightly builds"), if nightly_on { tl!("On") } else { tl!("Off") });
+            if self.nightly.available() || nightly_on {
+                fact(ui, tl!("Nightly builds"), if nightly_on { tl!("On") } else { tl!("Off") });
+            }
             ui.add_space(10.0);
             if has_folders {
                 ui.strong(tl!("Before resetting"));

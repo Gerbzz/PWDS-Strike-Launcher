@@ -177,32 +177,32 @@ fn release(id: &str, v: &str, at: i64) -> Release {
     }
 }
 
-/// A realistic mix: updates, up-to-date apps, a download in progress, one app with no release.
+/// A realistic mix: updates, up-to-date apps, a download in progress, apps with no release.
 fn events() -> Vec<Event> {
     let mut ev = Vec::new();
     let versions = [
-        ("photocraft", "0.5.0"),
-        ("vectorcraft", "0.7.0"),
-        ("filmcraft", "0.4.0"),
-        ("lightcraft", "0.4.0"),
-        ("pdfcraft", "0.4.0"),
-        ("effectcraft", "0.6.0"),
-        ("designcraft", "0.4.0"),
-        ("wordcraft", "0.3.0"),
-        ("deckcraft", "0.3.0"),
-        ("gridcraft", "0.3.0"),
-        ("cadcraft", "0.3.0"),
+        ("photostrike", "0.5.0"),
+        ("vectorstrike", "0.7.0"),
+        ("filmstrike", "0.4.0"),
+        ("lightstrike", "0.4.0"),
+        ("pdfstrike", "0.4.0"),
+        ("effectstrike", "0.6.0"),
+        ("designstrike", "0.4.0"),
+        ("wordstrike", "0.3.0"),
+        ("slidestrike", "0.3.0"),
+        ("gridstrike", "0.3.0"),
+        ("cadstrike", "0.3.0"),
     ];
     for (i, (id, v)) in versions.iter().enumerate() {
         ev.push(Event::Latest {
             app: (*id).into(),
             latest: LatestRelease::Found(release(id, v, NOW - 86_400 - i as i64 * 600)),
-            from: Origin::ArtCraftApi,
+            from: Origin::GitHub,
         });
     }
-    ev.push(Event::Latest { app: "soundcraft".into(), latest: LatestRelease::None, from: Origin::ArtCraftApi });
-    ev.push(Event::Latest { app: "solidcraft".into(), latest: LatestRelease::None, from: Origin::ArtCraftApi });
-    let installed = [("photocraft", "0.4.1"), ("lightcraft", "0.4.0"), ("wordcraft", "0.3.0"), ("effectcraft", "0.5.0")];
+    ev.push(Event::Latest { app: "audiostrike".into(), latest: LatestRelease::None, from: Origin::GitHub });
+    ev.push(Event::Latest { app: "modelstrike".into(), latest: LatestRelease::None, from: Origin::GitHub });
+    let installed = [("photostrike", "0.4.1"), ("lightstrike", "0.4.0"), ("wordstrike", "0.3.0"), ("effectstrike", "0.5.0")];
     for app in &SUITE {
         let inst = installed.iter().find(|(id, _)| *id == app.id).map(|(_, v)| Installed {
             version: version::parse(v),
@@ -215,10 +215,10 @@ fn events() -> Vec<Event> {
         });
         ev.push(Event::Detected { app: app.id.into(), installed: inst });
     }
-    ev.push(Event::Progress { app: "filmcraft".into(), phase: JobPhase::Downloading { done: 48 << 20, total: 131 << 20 } });
-    ev.push(Event::Paused { app: "deckcraft".into(), download: Some(PausedDownload { done: 30 << 20, total: 120 << 20 }) });
-    ev.push(Event::Progress { app: "gridcraft".into(), phase: JobPhase::Reconnecting { done: 10 << 20, total: 90 << 20 } });
-    ev.push(Event::ReadyToInstall { app: "cadcraft".into(), ready: true });
+    ev.push(Event::Progress { app: "filmstrike".into(), phase: JobPhase::Downloading { done: 48 << 20, total: 131 << 20 } });
+    ev.push(Event::Paused { app: "slidestrike".into(), download: Some(PausedDownload { done: 30 << 20, total: 120 << 20 }) });
+    ev.push(Event::Progress { app: "gridstrike".into(), phase: JobPhase::Reconnecting { done: 10 << 20, total: 90 << 20 } });
+    ev.push(Event::ReadyToInstall { app: "cadstrike".into(), ready: true });
     ev.push(Event::CheckFinished { at: NOW - 180, source: Source::GitHubApi, rate_limited_until: None });
     ev
 }

@@ -206,9 +206,10 @@ impl Tokens {
             table_outline: appearance_color(dark, 0x2a2f3d, 0xdcd6cb),
             context_surface: appearance_color(dark, 0x12151c, 0xfaf8f5),
             action_menu: appearance_color(dark, 0x1d212b, 0xffffff),
-            // PWDS Forge Orange calibrated to 5.18:1 WCAG AA contrast against pure white labels.
-            consent_action: appearance_color(dark, 0xc2410c, 0xc2410c),
-            accent: appearance_color(dark, 0xc2410c, 0xc2410c),
+            // PWDS Forge Orange: Dark #ce4811 (>= 3.07:1 on #262b38 hover, 4.61:1 white text),
+            // Light #c2410c (5.18:1 white text, >= 4.19:1 on light hover).
+            consent_action: appearance_color(dark, 0xce4811, 0xc2410c),
+            accent: appearance_color(dark, 0xce4811, 0xc2410c),
             accent_ink: appearance_color(dark, 0xff944d, 0xa63206),
             invert_bg: appearance_color(dark, 0xf3f1ed, 0x171614),
             invert_fg: appearance_color(dark, 0x0c0e12, 0xf4f1eb),
@@ -228,7 +229,7 @@ impl Tokens {
             table_row_hover: appearance_color(dark, 0x1b1f29, 0xf8f6f2),
             menu_item_hover: appearance_color(dark, 0x232836, 0xf0ece4),
             surface_button_hover: appearance_color(dark, 0x1e222e, 0xf3efe8),
-            toggle_track_on: appearance_color(dark, 0xc2410c, 0xc2410c),
+            toggle_track_on: appearance_color(dark, 0xce4811, 0xc2410c),
             toggle_track_off: appearance_color(dark, 0x3a4050, 0xcfc9be),
             slider_track: appearance_color(dark, 0x41485c, 0xbdb5a8),
             toggle_knob: appearance_color(dark, 0xf4f3f0, 0xffffff),

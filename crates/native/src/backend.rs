@@ -41,13 +41,16 @@ const EARLY_GITHUB_EVERY: i64 = 5 * 60;
 /// Tries at the feed per check (after the very first poll). The pause between tries is the
 /// [`FeedThrottle`]'s: seconds during the first load, so a check retries; a minute or more after
 /// that, so a check then tries once and the retries come from the next checks.
+#[allow(dead_code)]
 const FEED_ATTEMPTS: usize = 3;
 /// The longest a check waits on the [`FeedThrottle`] before carrying on without the feed.
 const MAX_THROTTLE_WAIT: i64 = 10;
 /// After everything has loaded, the feed counts as seriously failed (and GitHub takes over)
 /// only after this many checks in a row without an answer…
+#[allow(dead_code)]
 const SERIOUS_FEED_FAILURES: u32 = 3;
 /// …and this long without a good answer.
+#[allow(dead_code)]
 const SERIOUS_FEED_OUTAGE: i64 = 60 * 60;
 /// Requests in flight at once during a check.
 const WORKERS: usize = 4;
@@ -194,8 +197,10 @@ struct Shared {
     /// Every app has had an answer at least once: from then on GitHub is asked sparingly.
     loaded: AtomicBool,
     /// Checks in a row in which the feed didn't answer.
+    #[allow(dead_code)]
     feed_failures: Mutex<u32>,
     /// When the feed last answered (Unix seconds).
+    #[allow(dead_code)]
     feed_ok_at: Mutex<Option<i64>>,
     /// How often ArtCraft's API may be called.
     feed_throttle: Mutex<FeedThrottle>,
@@ -3284,6 +3289,7 @@ fn check_plan(http: &Http, mirror: Option<&String>, pre: bool, paths: &Paths, sh
 
 /// The signed catalog describes all channels; legacy JSON only settles stable answers.
 /// Keep GitHub prerelease discovery for legacy feeds at the normal fallback pace (#713).
+#[allow(dead_code)]
 fn remote_plan(pre: bool, (feed, fallback): (Option<Feed>, Fallback)) -> (Option<Feed>, Fallback) {
     if pre && !feed.as_ref().is_some_and(|f| f.channel_aware) { (feed, Fallback { trust_feed: false, ..fallback }) } else { (feed, fallback) }
 }
@@ -3409,6 +3415,7 @@ struct Fallback {
 /// - After that: the feed's last answer stands in while it fails, and GitHub is asked only for
 ///   apps the feed doesn't list or hasn't refreshed in a day, or once the feed has seriously
 ///   failed (several checks in a row and an hour without an answer); then hourly per app.
+#[allow(dead_code)]
 fn feed_and_fallback(http: &Http, paths: &Paths, shared: &Shared) -> (Option<Feed>, Fallback) {
     let saved = load_feed(paths);
     let loaded = shared.loaded.load(Ordering::SeqCst);
@@ -3438,6 +3445,7 @@ fn feed_and_fallback(http: &Http, paths: &Paths, shared: &Shared) -> (Option<Fee
 }
 
 /// The policy in [`feed_and_fallback`], on its own so it can be tested.
+#[allow(dead_code)]
 fn decide_fallback(answered: bool, loaded: bool, first_time: bool, failures: u32, ok_at: Option<i64>, now: i64) -> Fallback {
     let github_every = if loaded { GITHUB_FALLBACK_EVERY } else { EARLY_GITHUB_EVERY };
     let seriously_failed =
@@ -3659,6 +3667,7 @@ fn signed_feed(url: &str, get: impl Fn(&str, usize) -> Result<Option<Vec<u8>>, F
 
 /// Asks ArtCraft's signed catalog (or a local-mirror JSON feed) up to `attempts` times, as often
 /// as `throttle` allows (waiting at most [`MAX_THROTTLE_WAIT`] for it), saving a good answer.
+#[allow(dead_code)]
 fn fetch_feed(http: &Http, paths: &Paths, url: &str, throttle: &Mutex<FeedThrottle>, attempts: usize) -> FeedFetch {
     fetch_feed_with_catalog(http, paths, url, throttle, attempts, |url, max| http.get_catalog_feed_bytes(url, max))
 }
@@ -3819,6 +3828,7 @@ fn load_signed_nightly_feed(paths: &Paths) -> Option<Feed> {
 
 /// The feed's address. `ARTCRAFT_LAUNCHER_FEED_URL` points at a staging server or a local copy
 /// (only `https://`, or plain `http://` on localhost).
+#[allow(dead_code)]
 fn feed_url() -> String {
     std::env::var("ARTCRAFT_LAUNCHER_FEED_URL")
         .ok()
@@ -3826,6 +3836,7 @@ fn feed_url() -> String {
         .unwrap_or_else(|| artcraft_launcher_core::feed::FEED_URL.to_string())
 }
 
+#[allow(dead_code)]
 fn feed_url_override_allowed(url: &str, local_mirror: bool) -> bool {
     // A loopback feed is a staging affordance, so it needs the same opt-in as the local mirror;
     // release builds must not accept a plaintext feed chosen by the environment.

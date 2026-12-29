@@ -739,6 +739,39 @@ pub fn split_button(ui: &mut Ui, left: Half<'_>, right: Half<'_>, split: Split<'
     .inner
 }
 
+/// Width of an [`external_button`] with label `label` and a Lucide `arrow-up-right` icon.
+pub(crate) fn external_button_width(ui: &Ui, label: &str, min_width: f32) -> f32 {
+    let galley = button_label(ui, label);
+    let icon_side = 13.0;
+    let gap = 6.0;
+    (galley.size().x + gap + icon_side + 28.0).max(min_width)
+}
+
+/// A button with a trailing Lucide `arrow-up-right` icon for external links (zero Unicode arrows).
+pub(crate) fn external_button(ui: &mut Ui, label: &str, accessible_name: &str, kind: Kind, min_width: f32) -> Response {
+    let t = Tokens::get(ui.ctx());
+    let galley = button_label(ui, label);
+    let icon_side = 13.0;
+    let gap = 6.0;
+    let h = crate::density::control_h(ui).max(ui.spacing().interact_size.y);
+    let w = (galley.size().x + gap + icon_side + 28.0).max(min_width);
+    let (rect, resp) = ui.allocate_exact_size(vec2(w, h), Sense::click());
+    let hovered = resp.hovered();
+    let pressed = resp.is_pointer_button_down_on();
+    let (fill, border, color) = button_look(&t, crate::update_look::UpdateLook::get(ui.ctx()), kind, hovered, pressed);
+    ui.painter().rect(rect, shape::corner(t.shape.button, rect), fill, Stroke::new(1.0, border), egui::StrokeKind::Inside);
+    let content_w = galley.size().x + gap + icon_side;
+    let start_x = rect.center().x - content_w / 2.0;
+    ui.painter().galley_with_override_text_color(egui::pos2(start_x, rect.center().y - galley.size().y / 2.0), galley, color);
+    if let Some(icon) = crate::icons::glyph("arrow-up-right") {
+        let icon_rect = Rect::from_center_size(egui::pos2(start_x + content_w - icon_side / 2.0, rect.center().y), vec2(icon_side, icon_side));
+        egui::Image::new(icon).tint(color).paint_at(ui, icon_rect);
+    }
+    paint_focus(ui, &resp, &t);
+    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, accessible_name));
+    resp.on_hover_cursor(egui::CursorIcon::PointingHand)
+}
+
 /// One option in a [`cells`] group.
 pub struct Cell<'a> {
     pub label: &'a str,

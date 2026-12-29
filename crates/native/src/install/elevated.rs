@@ -349,9 +349,9 @@ fn same_publisher(ours: &Signer, theirs: &Signer) -> bool {
 #[cfg(windows)]
 pub(super) fn signed_like(reference: &Path, file: &Path) -> Result<(), String> {
     let signer = |path: &Path| verifysign::verify_file(path).map(|s| Signer { subject: s.subject_name(), issuer: s.issuer_name() });
-    let ours = signer(reference).map_err(|e| format!("this copy of ArtCraft Launcher isn't signed ({e}), so it can't install for all users"))?;
+    let ours = signer(reference).map_err(|e| format!("this copy of PWDS Strike Launcher isn't signed ({e}), so it can't install for all users"))?;
     let theirs = signer(file).map_err(|e| format!("{} isn't signed ({e})", file.display()))?;
-    if same_publisher(&ours, &theirs) { Ok(()) } else { Err(format!("{} isn't signed by ArtCraft Launcher's publisher", file.display())) }
+    if same_publisher(&ours, &theirs) { Ok(()) } else { Err(format!("{} isn't signed by PWDS Strike Launcher's publisher", file.display())) }
 }
 
 /// `Program Files\ArtCraft\Launcher installer runs`, with Program Files from Windows rather than
@@ -374,7 +374,7 @@ fn runs_base() -> Result<PathBuf, String> {
 pub(super) fn refusal(app: &CraftApp) -> Option<String> {
     (app.kind != AppKind::Official).then(|| {
         format!(
-            "ArtCraft Launcher can't install an older version of {} for all users, because {}'s packages aren't signed by ArtCraft Launcher's publisher. Nothing was changed. Use the version's installer from {}'s release page instead.",
+            "PWDS Strike Launcher can't install an older version of {} for all users, because {}'s packages aren't signed by PWDS Strike Launcher's publisher. Nothing was changed. Use the version's installer from {}'s release page instead.",
             app.name, app.name, app.name
         )
     })
@@ -387,7 +387,7 @@ fn helper_beside(launcher: &Path) -> Result<PathBuf, String> {
     if helper.is_file() {
         Ok(helper)
     } else {
-        Err(format!("the installer helper ({HELPER}) is missing beside ArtCraft Launcher, so nothing was changed. Reinstall ArtCraft Launcher."))
+        Err(format!("the installer helper ({HELPER}) is missing beside PWDS Strike Launcher, so nothing was changed. Reinstall PWDS Strike Launcher."))
     }
 }
 
@@ -403,7 +403,7 @@ fn helper_beside(launcher: &Path) -> Result<PathBuf, String> {
 fn checked_helper(launcher: &Path, helper: &Path) -> Result<(PathBuf, std::fs::File), String> {
     let refused = |e: String| format!("{e}. Nothing was changed.");
     let resolved =
-        dunce::canonicalize(helper).map_err(|e| refused(format!("couldn't find the installer helper ({e}). Reinstall ArtCraft Launcher")))?;
+        dunce::canonicalize(helper).map_err(|e| refused(format!("couldn't find the installer helper ({e}). Reinstall PWDS Strike Launcher")))?;
     let held = open_unchangeable(&resolved).map_err(|e| refused(format!("couldn't read the installer helper ({e})")))?;
     signed_like(launcher, &resolved).map_err(refused)?;
     // The publisher alone admits any program we ever signed, such as an older launcher renamed
@@ -539,7 +539,7 @@ pub fn finish(args: &[OsString], facts: &dyn super::identity::PackageFacts, log_
 fn downgrade(dir: &Path, job: &Job, facts: &dyn super::identity::PackageFacts) -> Result<(), Failed> {
     use super::{MsiScope, identity, msi_downgrade, windows};
 
-    let app = artcraft_launcher_core::catalog::CraftApp::by_id(&job.app).ok_or_else(|| format!("{} isn't a Craft app", job.app))?;
+    let app = artcraft_launcher_core::catalog::CraftApp::by_id(&job.app).ok_or_else(|| format!("{} isn't a PWDS Strike app", job.app))?;
     let installs: Vec<_> = crate::detect::windows::msi_installs(app).into_iter().filter(|m| m.scope == MsiScope::PerMachine).collect();
     // The products the removal step takes away: both packages must belong to every one of them.
     let removed: Vec<String> = installs.iter().map(|m| m.product_code.clone()).collect();

@@ -9,7 +9,7 @@
   "contrast_intent": "standard",
   "seeds": {
     "neutral": "#0c0e12",
-    "accent": "#c2410c",
+    "accent": "#ce4811",
     "status": {
       "good": "#34d399",
       "warn": "#fbbf24",
@@ -31,7 +31,7 @@
   "dark": {
     "seeds": {
       "neutral": "#0c0e12",
-      "accent": "#c2410c",
+      "accent": "#ce4811",
       "status": {
         "good": "#34d399",
         "warn": "#fbbf24",
@@ -56,9 +56,9 @@
     "line.divider": "#202430",
     "line.button_edge": "#596278",
     "line.focus": "#ff944d",
-    "accent.indicator": "#c2410c",
+    "accent.indicator": "#ce4811",
     "accent.text": "#ff944d",
-    "accent.fill": "#c2410c",
+    "accent.fill": "#ce4811",
     "accent.soft": "#2b1910",
     "accent.border": "#753516",
     "state.hover": "#262b38",

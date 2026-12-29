@@ -51,7 +51,7 @@ pub(crate) struct WindowsPublisher<'a> {
 pub(crate) const WINDOWS_PUBLISHER: Option<WindowsPublisher<'static>> = None;
 
 /// Code Signing (id-kp-codeSigning).
-#[cfg(any(windows, test))]
+#[cfg(test)]
 pub(crate) const CODE_SIGNING_EKU: &str = "1.3.6.1.5.5.7.3.3";
 
 /// Whether new Nightly payloads for `os` can be authenticated here: its reviewed trust input is

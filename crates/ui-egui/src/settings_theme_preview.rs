@@ -99,10 +99,9 @@ fn menu_picture(ui: &mut Ui, t: &Tokens) {
     });
 }
 
-/// The top of a second card under the sample card, at the gap Card gap gives two rows of cards:
-/// apart, or on the sample card's own edge at 0 %. A picture: it takes no input.
+/// The top of a second card under the sample card (shown on Customize to demonstrate Card gap).
 fn next_card_top(ui: &mut Ui, style: crate::card_style::CardStyle, t: &Tokens) {
-    const SHOWN: f32 = 14.0;
+    const SHOWN: f32 = 16.0;
     let gap = style.gap(crate::card_parts::CARD_ROW_GAP);
     ui.add_space(gap - ui.spacing().item_spacing.y);
     let (strip, _) = ui.allocate_exact_size(vec2(ui.available_width(), SHOWN), egui::Sense::hover());
@@ -115,6 +114,9 @@ fn next_card_top(ui: &mut Ui, style: crate::card_style::CardStyle, t: &Tokens) {
         t.hairline(),
         egui::StrokeKind::Inside,
     );
+    let caption = ui.painter().layout_no_wrap(tl!("Card gap preview").to_owned(), egui::FontId::proportional(10.5), t.faint);
+    let pos = egui::pos2(strip.left() + 14.0, strip.center().y - caption.size().y / 2.0);
+    ui.painter().galley(pos, caption, t.faint);
 }
 
 impl LauncherUi {
@@ -244,7 +246,9 @@ impl LauncherUi {
             ui.painter().set(under, style.hover_shapes(t, rect, t.app_ink(app), lit));
         }
         crate::boxes::bevel(ui, rect);
-        next_card_top(ui, style, t);
+        if self.on_customize() {
+            next_card_top(ui, style, t);
+        }
         if open {
             self.dialog = None;
             self.detail_catalog_navigation = false;

@@ -31,7 +31,7 @@ pub(super) fn is_this_helper(original_name: Option<&str>, version: Option<&str>,
     }
     match version.map(str::trim) {
         Some(v) if v == ours => Ok(()),
-        Some(v) => Err(format!("the installer helper is version {v}, not {ours} like ArtCraft Launcher")),
+        Some(v) => Err(format!("the installer helper is version {v}, not {ours} like PWDS Strike Launcher")),
         None => Err("the installer helper doesn't say which version it is".into()),
     }
 }

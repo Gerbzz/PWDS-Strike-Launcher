@@ -1,11 +1,11 @@
 //! Startup-only signed catalog refresh with an atomic, reverified disk fallback.
-use std::collections::HashMap;
+#![allow(dead_code)]
 use std::io::Read;
 use std::path::Path;
 use std::sync::Once;
 
 use artcraft_launcher_core::hosted_catalog::{
-    CATALOG_URL, MAX_CATALOG_BYTES, MAX_ICON_BYTES, MAX_SIGNATURE_BYTES, SIGNATURE_URL, VerifiedCatalog, valid_icon,
+    MAX_CATALOG_BYTES, MAX_ICON_BYTES, MAX_SIGNATURE_BYTES, VerifiedCatalog, valid_icon,
 };
 use serde::{Deserialize, Serialize};
 

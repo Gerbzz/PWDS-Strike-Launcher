@@ -174,8 +174,14 @@ impl Extensions {
                 ui.set_width(ui.available_width());
                 ui.horizontal(|ui| {
                     if let Some(url) = item.project_page()
-                        && widgets::labelled_button(ui, "craft.ing ↗", &format!("craft.ing ↗ · {}", item.name), widgets::Kind::Primary, 120.0)
-                            .clicked()
+                        && widgets::external_button(
+                            ui,
+                            tl!("Project page"),
+                            &format!("{} · {}", tl!("Project page"), item.name),
+                            widgets::Kind::Primary,
+                            132.0,
+                        )
+                        .clicked()
                     {
                         widgets::open_external_link(ui.ctx(), &url);
                     }

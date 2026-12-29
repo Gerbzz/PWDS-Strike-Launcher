@@ -1414,7 +1414,7 @@ impl LauncherUi {
             content.add(egui::Image::new(icon).tint(t.muted).fit_to_exact_size(vec2(20.0, 20.0)));
         }
         content.strong(tl!("Add a community app"));
-        content.label(RichText::new(tl!("Browse community projects on craft.ing.")).size(12.0).color(t.muted));
+        content.label(RichText::new(tl!("Browse community projects in the Extensions directory.")).size(12.0).color(t.muted));
         content.add_space(6.0);
         if widgets::button(&mut content, tl!("Open Extensions"), Kind::Secondary, 0.0).clicked() {
             self.set_page(Page::Extensions);
@@ -1734,9 +1734,9 @@ impl LauncherUi {
                     let controls_w = (update_w + open_w + 16.0 + crate::density::table_control_h(ui) + pin_slot + grip_slot).ceil();
                     let show_description = avail_w >= 920.0;
                     let show_publisher = avail_w >= 740.0;
-                    let app_w = (avail_w * (256.0 / 1320.0)).max(180.0).round();
-                    let publisher_w = if show_publisher { (avail_w * (252.0 / 1320.0)).max(140.0).round() } else { 0.0 };
-                    let version_w = (avail_w * (174.0 / 1320.0)).max(118.0).round();
+                    let app_w = (avail_w * (252.0 / 1320.0)).max(180.0).round();
+                    let publisher_w = if show_publisher { (avail_w * (128.0 / 1320.0)).clamp(104.0, 136.0).round() } else { 0.0 };
+                    let version_w = (avail_w * (186.0 / 1320.0)).max(132.0).round();
                     let min_w = app_w + if show_description { 100.0 } else { 0.0 } + publisher_w + version_w + controls_w;
                     let w = avail_w.max(min_w);
                     ui.set_min_width(w);
@@ -1848,11 +1848,37 @@ impl LauncherUi {
                                         });
                                     }
                                     row.col(|ui| {
-                                        // An app not installed shows its download size here.
                                         if status.is_installed() {
                                             self.table_version_cell(ui, &entry, &status, &t);
-                                        } else if let Some((size, tip)) = self.card_size(&entry, &status) {
-                                            ui.small(size).on_hover_text(tip);
+                                        } else {
+                                            let ver = entry.latest_label();
+                                            let pkg_size = self
+                                                .download_sizes(&entry)
+                                                .first()
+                                                .filter(|(_, b)| *b > 0)
+                                                .map(|(_, b)| widgets::human_bytes(*b));
+                                            let tip = match (&ver, self.card_size(&entry, &status)) {
+                                                (Some(v), Some((meta, _))) => format!("v{v} · {meta}"),
+                                                (Some(v), None) => format!("v{v}"),
+                                                (None, Some((meta, _))) => meta,
+                                                (None, None) => String::new(),
+                                            };
+                                            let mut job = egui::text::LayoutJob::default();
+                                            let font = egui::TextStyle::Body.resolve(ui.style());
+                                            if let Some(v) = &ver {
+                                                job.append(v, 0.0, egui::TextFormat::simple(font.clone(), t.ink));
+                                            }
+                                            if let Some(sz) = &pkg_size {
+                                                let sep = if ver.is_some() { " · " } else { "" };
+                                                let small_font = egui::FontId::proportional((font.size - 1.0).max(11.0));
+                                                job.append(&format!("{sep}{sz}"), 0.0, egui::TextFormat::simple(small_font, t.muted));
+                                            }
+                                            if !job.is_empty() {
+                                                let resp = ui.add(egui::Label::new(job).truncate());
+                                                if !tip.is_empty() {
+                                                    resp.on_hover_text(tip);
+                                                }
+                                            }
                                         }
                                     });
                                     row.col(|ui| {
