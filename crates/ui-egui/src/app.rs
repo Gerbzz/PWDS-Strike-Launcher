@@ -1543,7 +1543,7 @@ impl LauncherUi {
         let footer = (!matches!(self.dialog, Some(Dialog::Settings)))
             .then(|| {
                 egui::Panel::bottom("footer")
-                    .frame(egui::Frame::new().fill(tokens.bg).inner_margin(egui::Margin::symmetric(footer_padding, 0)))
+                    .frame(egui::Frame::new().fill(tokens.top_bar).inner_margin(egui::Margin::symmetric(footer_padding, 0)))
                     .exact_size(crate::views::FOOTER_H)
                     .resizable(false)
                     .show(ui, |ui| self.footer(ui))

@@ -47,8 +47,15 @@ pub(crate) fn paint_track(ui: &Ui, response: &Response, track: Rect, on: bool, t
     let x = egui::lerp(track.left() + INSET..=track.right() - INSET - knob_side, travel);
     let knob = Rect::from_min_size(egui::pos2(x, track.top() + INSET), vec2(knob_side, knob_side));
     let knob_round = crate::theme_shape::corner(t.shape.pill, knob);
-    // The light mode's knob is told from a pale track by its outline, below.
-    let knob_fill = if t.dark || on { crate::theme_map::mark_on(t.toggle_knob, fill) } else { t.toggle_knob };
+    // The light mode's off knob is told from a pale track by its outline, below;
+    // on-state uses `toggle_on_knob` so bright Strike Orange (#F97316) pairs with crisp black.
+    let knob_fill = if on {
+        t.toggle_on_knob()
+    } else if t.dark {
+        crate::theme_map::mark_on(t.toggle_knob, fill)
+    } else {
+        t.toggle_knob
+    };
     painter.rect_filled(knob, knob_round, knob_fill);
     // The light off-state track and knob are both pale. Outline the knob with a
     // contrasting token so its position is discernible without changing the fills.

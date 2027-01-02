@@ -165,8 +165,8 @@ pub(crate) fn tokens(c: &ColorTokens, dark: bool, tuned: Option<&Tokens>, skin: 
         bad,
         ..*extra
     };
-    // With another Muted picked, the faint text is no longer the palette's.
-    fit(t, kept, tuned.is_some_and(|own| own.faint == t.faint))
+    // With another Muted or picked surface (e.g. white buttons/header), the palette is no longer unmodified.
+    fit(t, kept, tuned.is_some_and(|own| own.faint == t.faint && own.control == t.control && own.top_bar == t.top_bar))
 }
 
 /// The most contrast between a surface and the theme's hover fill for the two to belong together.
@@ -203,6 +203,16 @@ pub(crate) fn with_rest_track(mut t: Tokens, track: RestTrack) -> Tokens {
         }
     }
     t
+}
+
+/// High-contrast ink on a filled accent surface: pure `#000000` black on bright accents
+/// (such as PWDS Strike Orange `#F97316`, 7.49:1) or `#FFFFFF` white on deep accents.
+pub(crate) fn on_accent(fill: Color32) -> Color32 {
+    if contrast_ratio(rgba(Color32::BLACK), rgba(fill)) >= contrast_ratio(rgba(Color32::WHITE), rgba(fill)) {
+        Color32::BLACK
+    } else {
+        Color32::WHITE
+    }
 }
 
 /// `mark`, moved until it stands out from `on` as a control's part has to (3:1).
@@ -406,7 +416,8 @@ fn fit(mut t: Tokens, kept: Kept, own: bool) -> Tokens {
     if t.apart {
         no_white_text(&mut t);
     }
-    t.consent_action = reach(t.consent_action, &[Color32::WHITE], 4.5);
+    let consent_ink = on_accent(t.consent_action);
+    t.consent_action = reach(t.consent_action, &[consent_ink], 4.5);
     // The knob stays light (the suite's `surface.knob`); the tracks move away from it. In light
     // mode the knob is edged in muted text, so it first moves away from that.
     if !t.dark {
@@ -415,6 +426,6 @@ fn fit(mut t: Tokens, kept: Kept, own: bool) -> Tokens {
     } else {
         t.toggle_track_off = reach(t.toggle_track_off, &[t.toggle_knob], 3.0);
     }
-    t.toggle_track_on = reach(t.toggle_track_on, &[t.toggle_knob], 3.0);
+    t.toggle_track_on = reach(t.toggle_track_on, &[t.toggle_on_knob()], 3.0);
     t
 }

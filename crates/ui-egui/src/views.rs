@@ -7,7 +7,7 @@ use artcraft_launcher_core::platform::pick_asset;
 use artcraft_launcher_core::protocol::{Command, JobPhase};
 use artcraft_launcher_core::status::AppStatus;
 use artcraft_launcher_core::{PackageKind, time};
-use egui::{Color32, CornerRadius, Rect, RichText, Sense, Stroke, Ui, vec2};
+use egui::{CornerRadius, Rect, RichText, Sense, Stroke, Ui, vec2};
 
 use crate::app::{Dialog, LauncherUi, Page, TitleBar};
 use crate::i18n::{current, fmt, t, tn, tr_ctx};
@@ -400,7 +400,7 @@ impl LauncherUi {
             .inner_margin(egui::Margin::symmetric(16, 10))
             .show(ui, |ui| {
                 ui.horizontal(|ui| {
-                    widgets::tag(ui, tl!("Update"), t.accent, Color32::WHITE);
+                    widgets::tag(ui, tl!("Update"), t.accent, crate::theme_map::on_accent(t.accent));
                     ui.add_space(4.0);
                     ui.label(
                         RichText::new(format!("PWDS Strike Launcher {} is available.", r.version_label()))

@@ -189,56 +189,56 @@ impl Tokens {
             palette: Palette::ArtCraft,
             dark,
             shape: crate::theme_shape::Shape::MODERN,
-            bg: appearance_color(dark, 0x0c0e12, 0xf4f1eb),
-            sunken: appearance_color(dark, 0x11141b, 0xede9e1),
-            ink: appearance_color(dark, 0xf3f1ed, 0x171614),
-            ink_strong: appearance_color(dark, 0xf3f1ed, 0x171614),
-            muted: appearance_color(dark, 0xb0aca4, 0x524f49),
-            faint: appearance_color(dark, 0x97928a, 0x5f5b54),
-            line: appearance_color(dark, 0x2a2f3d, 0xdcd6cb),
-            line_strong: appearance_color(dark, 0x41485c, 0xbdb5a8),
-            table_divider: appearance_color(dark, 0x202430, 0xe7e2d9),
-            table_header: appearance_color(dark, 0x141720, 0xf2efe9),
-            table_action: appearance_color(dark, 0x1b1f29, 0xffffff),
-            table_action_border: appearance_color(dark, 0x363d4f, 0xcfc8bc),
-            table_update: appearance_color(dark, 0x2b1910, 0xfff0e5),
-            table_update_border: appearance_color(dark, 0x753516, 0xe6a47a),
-            table_outline: appearance_color(dark, 0x2a2f3d, 0xdcd6cb),
-            context_surface: appearance_color(dark, 0x12151c, 0xfaf8f5),
-            action_menu: appearance_color(dark, 0x1d212b, 0xffffff),
-            // PWDS Forge Orange: Dark #ce4811 (>= 3.07:1 on #262b38 hover, 4.61:1 white text),
-            // Light #c2410c (5.18:1 white text, >= 4.19:1 on light hover).
-            consent_action: appearance_color(dark, 0xce4811, 0xc2410c),
-            accent: appearance_color(dark, 0xce4811, 0xc2410c),
-            accent_ink: appearance_color(dark, 0xff944d, 0xa63206),
-            invert_bg: appearance_color(dark, 0xf3f1ed, 0x171614),
-            invert_fg: appearance_color(dark, 0x0c0e12, 0xf4f1eb),
-            surface: appearance_color(dark, 0x151820, 0xffffff),
-            top_bar: appearance_color(dark, 0x111319, 0xffffff),
-            control: appearance_color(dark, 0x1d212c, 0xf2efe9),
-            popover: appearance_color(dark, 0x1a1e28, 0xffffff),
-            hover: appearance_color(dark, 0x262b38, 0xe8e3da),
-            hover_border: appearance_color(dark, 0x596278, 0x9e9587),
-            pressed: appearance_color(dark, 0x161a24, 0xded8cd),
-            focus: appearance_color(dark, 0xff944d, 0xc2410c),
-            selected: appearance_color(dark, 0x212633, 0xffffff),
-            segment_selected: appearance_color(dark, 0x212633, 0xffffff),
-            border_top_bar_edge: appearance_color(dark, 0x252a36, 0xe2dcd2),
-            border_nav: appearance_color(dark, 0x2d3342, 0xd8d2c7),
-            border_popover: appearance_color(dark, 0x3b4254, 0xc8c0b3),
-            table_row_hover: appearance_color(dark, 0x1b1f29, 0xf8f6f2),
-            menu_item_hover: appearance_color(dark, 0x232836, 0xf0ece4),
-            surface_button_hover: appearance_color(dark, 0x1e222e, 0xf3efe8),
-            toggle_track_on: appearance_color(dark, 0xce4811, 0xc2410c),
-            toggle_track_off: appearance_color(dark, 0x3a4050, 0xcfc9be),
-            slider_track: appearance_color(dark, 0x41485c, 0xbdb5a8),
-            toggle_knob: appearance_color(dark, 0xf4f3f0, 0xffffff),
-            card_hover_border: appearance_color(dark, 0x4d556b, 0xb5ad9e),
-            transfer_active: appearance_color(dark, 0xff944d, 0xc2410c),
-            transfer_paused: appearance_color(dark, 0x97928a, 0x7a756c),
+            bg: appearance_color(dark, 0x121212, 0xf4f1eb),
+            sunken: appearance_color(dark, 0x181818, 0xede9e1),
+            ink: appearance_color(dark, 0xffffff, 0x171614),
+            ink_strong: appearance_color(dark, 0xffffff, 0x171614),
+            muted: appearance_color(dark, 0xb3b3b3, 0x524f49),
+            faint: appearance_color(dark, 0x969696, 0x5f5b54),
+            line: appearance_color(dark, 0x2e2e2e, 0xdcd6cb),
+            line_strong: appearance_color(dark, 0x424242, 0xbdb5a8),
+            table_divider: appearance_color(dark, 0x242424, 0xe7e2d9),
+            table_header: appearance_color(dark, 0x181818, 0xf2efe9),
+            table_action: appearance_color(dark, 0x242424, 0xffffff),
+            table_action_border: appearance_color(dark, 0x3d3d3d, 0xcfc8bc),
+            table_update: appearance_color(dark, 0x2a180d, 0xfff0e5),
+            table_update_border: appearance_color(dark, 0x8a3d0e, 0xe6a47a),
+            table_outline: appearance_color(dark, 0x2e2e2e, 0xdcd6cb),
+            context_surface: appearance_color(dark, 0x242424, 0xfaf8f5),
+            action_menu: appearance_color(dark, 0x242424, 0xffffff),
+            // PWDS Strike Orange: Dark #F97316 (7.49:1 with #000000 black ink, #FB923C hover, #EA580C active),
+            // Light #C2410C (5.18:1 with white ink).
+            consent_action: appearance_color(dark, 0xf97316, 0xc2410c),
+            accent: appearance_color(dark, 0xf97316, 0xc2410c),
+            accent_ink: appearance_color(dark, 0xfb923c, 0xa63206),
+            invert_bg: appearance_color(dark, 0xffffff, 0x171614),
+            invert_fg: appearance_color(dark, 0x000000, 0xf4f1eb),
+            surface: appearance_color(dark, 0x181818, 0xffffff),
+            top_bar: appearance_color(dark, 0x000000, 0xffffff),
+            control: appearance_color(dark, 0x242424, 0xf2efe9),
+            popover: appearance_color(dark, 0x242424, 0xffffff),
+            hover: appearance_color(dark, 0x282828, 0xe8e3da),
+            hover_border: appearance_color(dark, 0x595959, 0x9e9587),
+            pressed: appearance_color(dark, 0x161616, 0xded8cd),
+            focus: appearance_color(dark, 0xfb923c, 0xc2410c),
+            selected: appearance_color(dark, 0x242424, 0xffffff),
+            segment_selected: appearance_color(dark, 0x242424, 0xffffff),
+            border_top_bar_edge: appearance_color(dark, 0x242424, 0xe2dcd2),
+            border_nav: appearance_color(dark, 0x2e2e2e, 0xd8d2c7),
+            border_popover: appearance_color(dark, 0x3e3e3e, 0xc8c0b3),
+            table_row_hover: appearance_color(dark, 0x242424, 0xf8f6f2),
+            menu_item_hover: appearance_color(dark, 0x282828, 0xf0ece4),
+            surface_button_hover: appearance_color(dark, 0x282828, 0xf3efe8),
+            toggle_track_on: appearance_color(dark, 0xf97316, 0xc2410c),
+            toggle_track_off: appearance_color(dark, 0x3e3e3e, 0xcfc9be),
+            slider_track: appearance_color(dark, 0x424242, 0xbdb5a8),
+            toggle_knob: appearance_color(dark, 0xffffff, 0xffffff),
+            card_hover_border: appearance_color(dark, 0x535353, 0xb5ad9e),
+            transfer_active: appearance_color(dark, 0xf97316, 0xc2410c),
+            transfer_paused: appearance_color(dark, 0x969696, 0x7a756c),
             transfer_interrupted: appearance_color(dark, 0xf87171, 0xb91c1c),
-            danger_hover: appearance_color(dark, 0x2c171b, 0xfdf2f2),
-            danger_border: appearance_color(dark, 0x7a303a, 0xe8b2b2),
+            danger_hover: appearance_color(dark, 0x2b1416, 0xfdf2f2),
+            danger_border: appearance_color(dark, 0x7f2931, 0xe8b2b2),
             good: appearance_color(dark, 0x34d399, 0x046c4e),
             warn: appearance_color(dark, 0xfbbf24, 0x8a4b00),
             bad: appearance_color(dark, 0xf87171, 0xb91c1c),
@@ -306,6 +306,17 @@ impl Tokens {
     pub fn table_heading(&self) -> Color32 {
         self.muted
     }
+
+    /// The knob/checkmark colour drawn on an enabled toggle or checkbox track (`toggle_track_on`).
+    /// Keeps `toggle_knob` when it already meets 3:1 non-text contrast, or switches to crisp
+    /// black/white ink (e.g. `#000000` on PWDS Strike Orange `#F97316`).
+    pub(crate) fn toggle_on_knob(&self) -> Color32 {
+        if craft_theme::contrast_ratio(self.toggle_knob.into(), self.toggle_track_on.into()) >= 3.0 {
+            self.toggle_knob
+        } else {
+            crate::theme_map::on_accent(self.toggle_track_on)
+        }
+    }
 }
 
 /// Mixes `c` into the background at `alpha` (0â€“1): tinted washes.
@@ -367,9 +378,9 @@ fn visuals(t: &Tokens) -> Visuals {
     v.popup_shadow = shadow(t);
     v.override_text_color = Some(t.ink);
     v.hyperlink_color = t.accent_ink;
-    // Selected text is white: the consent blue is the accent deep enough to carry it at AA.
+    // Selected text uses crisp black or white ink depending on the accent fill luminance.
     v.selection.bg_fill = t.consent_action;
-    v.selection.stroke = Stroke::new(1.0, Color32::WHITE);
+    v.selection.stroke = Stroke::new(1.0, crate::theme_map::on_accent(t.consent_action));
     v.warn_fg_color = t.warn;
     v.error_fg_color = t.bad;
     let w = &mut v.widgets;
@@ -570,17 +581,15 @@ mod tests {
         }
     }
 
-    /// Selected text draws white on the selection fill.
+    /// Selected text reads at WCAG AA contrast on the selection fill.
     #[test]
     fn selected_text_reads_at_aa_contrast() {
         for choice in [ThemeChoice::Dark, ThemeChoice::Light] {
             for palette in Palette::ALL {
                 let ctx = egui::Context::default();
                 apply_palette(&ctx, choice, palette);
-                let ratio = contrast(
-                    Color32::WHITE,
-                    ctx.style_of(if choice == ThemeChoice::Dark { egui::Theme::Dark } else { egui::Theme::Light }).visuals.selection.bg_fill,
-                );
+                let selection = ctx.style_of(if choice == ThemeChoice::Dark { egui::Theme::Dark } else { egui::Theme::Light }).visuals.selection;
+                let ratio = contrast(selection.stroke.color, selection.bg_fill);
                 assert!(ratio >= 4.5, "{palette:?} {choice:?}: selected text is {ratio:.2}:1");
             }
         }
@@ -599,11 +608,11 @@ mod tests {
         }
     }
 
-    /// The idle consent action paints a white label on its own blue token.
+    /// The idle consent action paints high-contrast ink (black on bright Strike Orange, white on deep accents).
     #[test]
     fn consent_action_text_reads_at_aa_contrast() {
         for t in every_palette() {
-            let ratio = contrast(Color32::WHITE, t.consent_action);
+            let ratio = contrast(crate::theme_map::on_accent(t.consent_action), t.consent_action);
             assert!(ratio >= 4.5, "consent action is {ratio:.2}:1 (dark: {})", t.dark);
         }
     }
@@ -613,10 +622,11 @@ mod tests {
     fn enabled_toggle_knob_has_non_text_contrast() {
         for t in every_palette() {
             let dark = t.dark;
+            let on_knob = t.toggle_on_knob();
             assert!(
-                contrast(t.toggle_knob, t.toggle_track_on) >= 3.0,
+                contrast(on_knob, t.toggle_track_on) >= 3.0,
                 "on-state knob {:?} on {:?} (dark: {dark}, bg {:?})",
-                t.toggle_knob,
+                on_knob,
                 t.toggle_track_on,
                 t.bg
             );
@@ -627,5 +637,74 @@ mod tests {
                 assert!(contrast(t.muted, t.toggle_knob) >= 3.0, "light off-state outline against knob");
             }
         }
+    }
+
+    /// The Modern dark palette strictly enforces Spotify Matte Neutral Charcoal (zero navy/slate/purple tint)
+    /// paired with PWDS Strike Orange (#F97316 / #FB923C / #EA580C) and #000000 ink on filled orange CTAs.
+    #[test]
+    fn dark_theme_uses_spotify_matte_charcoal_and_strike_orange() {
+        let t = Tokens::DARK;
+        let neutral_tokens = [
+            ("top_bar", t.top_bar),
+            ("bg", t.bg),
+            ("sunken", t.sunken),
+            ("surface", t.surface),
+            ("control", t.control),
+            ("popover", t.popover),
+            ("context_surface", t.context_surface),
+            ("table_header", t.table_header),
+            ("table_action", t.table_action),
+            ("action_menu", t.action_menu),
+            ("hover", t.hover),
+            ("pressed", t.pressed),
+            ("selected", t.selected),
+            ("segment_selected", t.segment_selected),
+            ("table_row_hover", t.table_row_hover),
+            ("menu_item_hover", t.menu_item_hover),
+            ("surface_button_hover", t.surface_button_hover),
+            ("ink", t.ink),
+            ("ink_strong", t.ink_strong),
+            ("muted", t.muted),
+            ("faint", t.faint),
+            ("invert_bg", t.invert_bg),
+            ("invert_fg", t.invert_fg),
+            ("line", t.line),
+            ("line_strong", t.line_strong),
+            ("table_divider", t.table_divider),
+            ("table_action_border", t.table_action_border),
+            ("table_outline", t.table_outline),
+            ("border_top_bar_edge", t.border_top_bar_edge),
+            ("border_nav", t.border_nav),
+            ("border_popover", t.border_popover),
+            ("hover_border", t.hover_border),
+            ("card_hover_border", t.card_hover_border),
+            ("toggle_track_off", t.toggle_track_off),
+            ("slider_track", t.slider_track),
+            ("toggle_knob", t.toggle_knob),
+        ];
+        for (name, c) in neutral_tokens {
+            assert!(c.r() == c.g() && c.g() == c.b(), "dark neutral token {name} has non-neutral tint: {c:?}");
+        }
+        assert_eq!(t.top_bar, hex(0x000000));
+        assert_eq!(t.bg, hex(0x121212));
+        assert_eq!(t.sunken, hex(0x181818));
+        assert_eq!(t.surface, hex(0x181818));
+        assert_eq!(t.control, hex(0x242424));
+        assert_eq!(t.popover, hex(0x242424));
+        assert_eq!(t.hover, hex(0x282828));
+        assert_eq!(t.ink, hex(0xffffff));
+        assert_eq!(t.muted, hex(0xb3b3b3));
+        assert_eq!(t.invert_fg, hex(0x000000));
+        assert_eq!(t.accent, hex(0xf97316));
+        assert_eq!(t.consent_action, hex(0xf97316));
+        assert_eq!(t.accent_ink, hex(0xfb923c));
+
+        let look = crate::theme_layout::ThemeLayout::MODERN.update_look_in(true);
+        let rest = crate::widgets::button_look(&t, look, crate::widgets::Kind::Update, false, false);
+        let hover = crate::widgets::button_look(&t, look, crate::widgets::Kind::Update, true, false);
+        let active = crate::widgets::button_look(&t, look, crate::widgets::Kind::Update, true, true);
+        assert_eq!((rest.0, rest.2), (hex(0xf97316), Color32::BLACK));
+        assert_eq!((hover.0, hover.2), (hex(0xfb923c), Color32::BLACK));
+        assert_eq!((active.0, active.2), (hex(0xea580c), Color32::BLACK));
     }
 }

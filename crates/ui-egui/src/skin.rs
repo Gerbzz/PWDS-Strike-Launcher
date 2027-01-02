@@ -60,7 +60,7 @@ impl Skin {
     /// dark, slate in light.
     pub(crate) fn scrim(&self, t: &Tokens, amount: f32) -> Color32 {
         let amount = amount.clamp(0.0, 1.0);
-        let (rgb, alpha) = if t.dark { ([7, 8, 11], 0.72) } else { ([18, 22, 31], 0.42) };
+        let (rgb, alpha) = if t.dark { ([0, 0, 0], 0.72) } else { ([18, 18, 18], 0.42) };
         crate::theme::tint(crate::theme::rgb(rgb), alpha * amount)
     }
 }

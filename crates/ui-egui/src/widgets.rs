@@ -592,10 +592,21 @@ pub(crate) fn update_surfaces(t: &Tokens, kind: Kind) -> [Color32; 2] {
 /// The look of a button of `kind`: fill, edge, text. `update`: the theme's look for the buttons
 /// that install an update.
 pub(crate) fn button_look(t: &Tokens, update: UpdateLook, kind: Kind, hovered: bool, pressed: bool) -> (Color32, Color32, Color32) {
+    const STRIKE_ORANGE: Color32 = Color32::from_rgb(0xf9, 0x73, 0x16);
+    const STRIKE_ORANGE_HOVER: Color32 = Color32::from_rgb(0xfb, 0x92, 0x3c);
+    const STRIKE_ORANGE_ACTIVE: Color32 = Color32::from_rgb(0xea, 0x58, 0x0c);
     if matches!(kind, Kind::Update | Kind::TableUpdate | Kind::ToolbarUpdate)
         && let Some(look) = update.colours(t, &update_surfaces(t, kind), hovered, pressed)
     {
         return look;
+    }
+    if kind == Kind::Consent && t.consent_action == STRIKE_ORANGE {
+        let fill = match (pressed, hovered) {
+            (true, _) => STRIKE_ORANGE_ACTIVE,
+            (false, true) => STRIKE_ORANGE_HOVER,
+            (false, false) => STRIKE_ORANGE,
+        };
+        return (fill, fill, Color32::BLACK);
     }
     match kind {
         Kind::Danger if hovered || pressed => (t.danger_hover, t.danger_border, crate::theme_map::readable(t.bad, t.danger_hover)),
@@ -607,7 +618,7 @@ pub(crate) fn button_look(t: &Tokens, update: UpdateLook, kind: Kind, hovered: b
             let fill = t.hover_on(rest);
             (fill, t.hover_border, t.ink_on(fill))
         }
-        Kind::Consent => (t.consent_action, t.consent_action, Color32::WHITE),
+        Kind::Consent => (t.consent_action, t.consent_action, crate::theme_map::on_accent(t.consent_action)),
         Kind::TableAction => (t.table_action, t.table_action_border, t.ink_on(t.table_action)),
         Kind::TableUpdate => (t.table_update, t.table_update_border, t.ink),
         Kind::Primary | Kind::Update => (t.control, t.line_strong, t.ink_on(t.control)),

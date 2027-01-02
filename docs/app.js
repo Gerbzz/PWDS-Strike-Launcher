@@ -4,7 +4,7 @@ window.STRIKE_SITE_DATA = {
     name: 'PWDS Strike Launcher',
     repo: 'Gerbzz/PWDS-Strike-Launcher',
     logo: 'assets/app-logo.png',
-    accent: '#FF6A1A',
+    accent: '#F97316',
     platformShort: 'Windows x64',
     licenseLabel: 'MIT / Apache-2.0',
   },
@@ -52,7 +52,7 @@ window.STRIKE_SITE_DATA = {
       id: 'launcher-grid',
       name: 'pwds-strike-launcher',
       category: 'Rust Targets',
-      color: '#FF6A1A',
+      color: '#F97316',
       useRealLogo: true,
       preview: 'assets/pwdsstrikelauncher-workspace.png',
       meta: 'apps/artcraft-launcher · Desktop GUI binary',
@@ -69,7 +69,7 @@ window.STRIKE_SITE_DATA = {
       id: 'artcraft-launcher-core',
       name: 'artcraft-launcher-core',
       category: 'Rust Targets',
-      color: '#FF853D',
+      color: '#FB923C',
       preview: 'assets/pwdsstrikelauncher-list-dark.png',
       meta: 'crates/core · Catalog & release parser',
       summary: 'Compiles the 27-app Strike catalog offline and parses GitHub release tags, SemVer versions, and asset names.',
@@ -224,7 +224,7 @@ window.STRIKE_SITE_DATA = {
       id: 'logo-styles',
       name: '6 Header Brand Marks',
       category: 'Workspace & UI',
-      color: '#FF6A1A',
+      color: '#F97316',
       useRealLogo: true,
       preview: 'assets/pwdsstrikelauncher-settings-appearance.png',
       meta: 'crates/ui-egui/src/brand.rs',
@@ -242,7 +242,7 @@ window.STRIKE_SITE_DATA = {
       id: 'offline-catalog',
       name: '27-App Offline Catalog',
       category: 'Catalog & Packaging',
-      color: '#FF6A1A',
+      color: '#F97316',
       useRealLogo: true,
       preview: 'assets/pwdsstrikelauncher-workspace.png',
       meta: 'assets/branding/strike-catalog.toml',
@@ -345,12 +345,12 @@ window.STRIKE_SITE_DATA = {
   });
 
   function hexToRgb(hex) {
-    const clean = String(hex || '#FF6A1A').replace('#', '').trim();
+    const clean = String(hex || '#F97316').replace('#', '').trim();
     const full = clean.length === 3
       ? clean.split('').map((c) => c + c).join('')
       : clean.padEnd(6, '0').slice(0, 6);
     const num = parseInt(full, 16);
-    if (Number.isNaN(num)) return [255, 106, 26];
+    if (Number.isNaN(num)) return [249, 115, 22];
     return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
   }
 
@@ -372,20 +372,20 @@ window.STRIKE_SITE_DATA = {
     ...m,
     index,
     plateNum: String(index + 1).padStart(2, '0'),
-    rgb: hexToRgb(m.color || SITE_META.accent || '#FF6A1A'),
+    rgb: hexToRgb(m.color || SITE_META.accent || '#F97316'),
   }));
   const MODULE_BY_ID = new Map(MODULES.map((m) => [m.id, m]));
   const captures = window.STRIKE_SITE_DATA?.captures || [];
   const stills = new Map(captures.filter((item) => item.still).map((item) => [item.id, item.still]));
   const logo = SITE_META.logo || 'assets/app-logo.png';
-  const accentRgb = hexToRgb(SITE_META.accent || '#FF6A1A');
+  const accentRgb = hexToRgb(SITE_META.accent || '#F97316');
 
   const TINT_COLORS = {
-    obsidian: [7, 8, 12],
-    slate: [11, 15, 23],
-    prussian: [10, 22, 29],
-    bronze: [22, 17, 13],
-    indigo: [11, 16, 32],
+    obsidian: [18, 18, 18],
+    slate: [18, 18, 18],
+    prussian: [20, 20, 20],
+    bronze: [22, 22, 22],
+    indigo: [18, 18, 18],
   };
 
   const plateImageCache = new Map();
@@ -435,9 +435,9 @@ window.STRIKE_SITE_DATA = {
     ctx.shadowBlur = isHovered ? 24 : 14;
     ctx.shadowOffsetY = isHovered ? 10 : 6;
 
-    // Dark obsidian backing frame
+    // Matte neutral charcoal backing frame
     traceRoundedRect(ctx, x, y, w, h, r);
-    ctx.fillStyle = '#0b0e15';
+    ctx.fillStyle = '#181818';
     ctx.fill();
     ctx.restore();
 
@@ -866,7 +866,7 @@ window.STRIKE_SITE_DATA = {
 
       const vig = ctx.createRadialGradient(w * 0.5, h * 0.45, Math.min(w, h) * 0.16, w * 0.5, h * 0.5, Math.max(w, h) * 0.78);
       vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
-      vig.addColorStop(1, 'rgba(2, 3, 6, 0.42)');
+      vig.addColorStop(1, 'rgba(0, 0, 0, 0.42)');
       ctx.fillStyle = vig;
       ctx.fillRect(0, 0, w, h);
 
@@ -920,8 +920,8 @@ window.STRIKE_SITE_DATA = {
         if (alpha < 0.015) continue;
 
         ctx.fillStyle = m.warm
-          ? `rgba(255, 106, 26, ${(alpha * 0.85).toFixed(3)})`
-          : `rgba(244, 241, 234, ${(alpha * 0.65).toFixed(3)})`;
+          ? `rgba(249, 115, 22, ${(alpha * 0.85).toFixed(3)})`
+          : `rgba(255, 255, 255, ${(alpha * 0.65).toFixed(3)})`;
         ctx.beginPath();
         ctx.arc(sx, sy, Math.max(0.8, radius), 0, Math.PI * 2);
         ctx.fill();
@@ -1027,9 +1027,9 @@ window.STRIKE_SITE_DATA = {
     _drawOrbitalRings(ctx, cosY, sinY, cosX, sinX, radius, centerX, centerY, cameraDist, weight) {
       ctx.save();
       const latitudes = [
-        { lat: -0.68, color: 'rgba(244, 241, 234, 0.11)' },
-        { lat: 0, color: 'rgba(255, 106, 26, 0.3)' },
-        { lat: 0.68, color: 'rgba(244, 241, 234, 0.11)' },
+        { lat: -0.68, color: 'rgba(255, 255, 255, 0.11)' },
+        { lat: 0, color: 'rgba(249, 115, 22, 0.3)' },
+        { lat: 0.68, color: 'rgba(255, 255, 255, 0.11)' },
       ];
 
       for (const ring of latitudes) {
@@ -1122,9 +1122,9 @@ window.STRIKE_SITE_DATA = {
       const settle = lerp(1.18, 1, smoothstep(0, 1, this.sphereWeight));
 
       const coreGrad = ctx.createRadialGradient(centerX, centerY, radius * 0.05, centerX, centerY, radius * 1.35);
-      coreGrad.addColorStop(0, `rgba(255, 106, 26, ${(0.1 * this.sphereWeight).toFixed(3)})`);
-      coreGrad.addColorStop(0.45, `rgba(56, 189, 248, ${(0.045 * this.sphereWeight).toFixed(3)})`);
-      coreGrad.addColorStop(1, 'rgba(7, 8, 12, 0)');
+      coreGrad.addColorStop(0, `rgba(249, 115, 22, ${(0.1 * this.sphereWeight).toFixed(3)})`);
+      coreGrad.addColorStop(0.45, `rgba(251, 146, 60, ${(0.045 * this.sphereWeight).toFixed(3)})`);
+      coreGrad.addColorStop(1, 'rgba(18, 18, 18, 0)');
       ctx.fillStyle = coreGrad;
       ctx.fillRect(0, 0, w, h);
 
@@ -1182,7 +1182,7 @@ window.STRIKE_SITE_DATA = {
         if (p.node.isStar) {
           ctx.save();
           ctx.globalAlpha = (0.18 + depthNorm * 0.38) * this.sphereWeight;
-          ctx.fillStyle = p.node.warmStar ? 'rgba(255, 106, 26, 0.78)' : 'rgba(244, 241, 234, 0.72)';
+          ctx.fillStyle = p.node.warmStar ? 'rgba(249, 115, 22, 0.78)' : 'rgba(255, 255, 255, 0.72)';
           ctx.beginPath();
           ctx.arc(p.x, p.y, Math.max(1.1, p.size * 0.095), 0, Math.PI * 2);
           ctx.fill();

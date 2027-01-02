@@ -27,6 +27,11 @@ pub enum UpdateLook {
     Solid(Option<[u8; 3]>),
 }
 
+/// PWDS Strike Orange primary, bright hover, and active fills for solid CTA buttons.
+const STRIKE_ORANGE: Color32 = Color32::from_rgb(0xf9, 0x73, 0x16);
+const STRIKE_ORANGE_HOVER: Color32 = Color32::from_rgb(0xfb, 0x92, 0x3c);
+const STRIKE_ORANGE_ACTIVE: Color32 = Color32::from_rgb(0xea, 0x58, 0x0c);
+
 /// The contrast with black or white under which a fill has no room to step towards it.
 const NO_ROOM: f64 = 1.75;
 
@@ -85,6 +90,14 @@ impl UpdateLook {
     /// The label and the edge are chosen for the fill as drawn, not for the one at rest.
     pub(crate) fn colours(self, t: &Tokens, on: &[Color32], hovered: bool, pressed: bool) -> Option<(Color32, Color32, Color32)> {
         let rest = self.fill(t)?;
+        if rest == STRIKE_ORANGE {
+            let fill = match (pressed, hovered) {
+                (true, _) => STRIKE_ORANGE_ACTIVE,
+                (false, true) => STRIKE_ORANGE_HOVER,
+                (false, false) => STRIKE_ORANGE,
+            };
+            return Some((fill, edge_on(fill, t, on), Color32::BLACK));
+        }
         let step = match (pressed, hovered) {
             (true, _) => 0.30,
             (false, true) => 0.15,

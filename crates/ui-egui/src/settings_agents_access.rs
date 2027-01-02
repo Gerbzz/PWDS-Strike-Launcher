@@ -63,11 +63,12 @@ fn choice_row(ui: &mut Ui, on: bool, mark: Mark, title: &str, help: &str, height
         if on {
             // The switch's own colours: the same "on" everywhere in Settings.
             let fill = if ui.is_enabled() { t.toggle_track_on } else { t.line_strong };
+            let mark_ink = if ui.is_enabled() { t.toggle_on_knob() } else { crate::theme_map::mark_on(t.toggle_knob, fill) };
             ui.painter().rect_filled(square, 0.0, fill);
             if mark == Mark::OneOf {
-                ui.painter().rect_filled(square.shrink(6.0), 0.0, t.toggle_knob);
+                ui.painter().rect_filled(square.shrink(6.0), 0.0, mark_ink);
             } else if let Some(icon) = crate::icons::glyph("check") {
-                egui::Image::new(icon).tint(t.toggle_knob).paint_at(ui, square.shrink(3.0));
+                egui::Image::new(icon).tint(mark_ink).paint_at(ui, square.shrink(3.0));
             }
         } else {
             let line = if response.hovered() { t.ink } else { t.muted };

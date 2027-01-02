@@ -73,8 +73,8 @@ impl ThemeLayout {
         card_gap_pct: 100,
         card_colour_hover: false,
         card_minimal: false,
-        update_look: UpdateLook::Solid(Some([0xce, 0x48, 0x11])),
-        update_light: None,
+        update_look: UpdateLook::Solid(Some([0xf9, 0x73, 0x16])),
+        update_light: Some(UpdateLook::Solid(Some([0xc2, 0x41, 0x0c]))),
         logo: LogoStyle::AccentA,
         spacing_pct: 100,
     };
@@ -87,6 +87,7 @@ impl ThemeLayout {
         card_gap_pct: 0,
         card_colour_hover: true,
         update_look: UpdateLook::Solid(None),
+        update_light: None,
         ..Self::MODERN
     };
 
@@ -258,13 +259,16 @@ impl Settings {
         if !self.update_look_by_theme {
             // Solid Update buttons were the built-in Classic theme's alone, and a copy of it lost
             // them. A theme with Classic cards was made from it, so it has them back.
-            let of = |look| if look == CardLook::Classic { ThemeLayout::CLASSIC } else { ThemeLayout::MODERN }.update_look;
+            let of = |look| {
+                let own = if look == CardLook::Classic { ThemeLayout::CLASSIC } else { ThemeLayout::MODERN };
+                (own.update_look, own.update_light)
+            };
             if self.layout_theme.is_some() {
-                self.update_look = of(self.built_in_theme_layout().map_or(self.card_look, |own| own.card_look));
+                (self.update_look, self.update_light) = of(self.built_in_theme_layout().map_or(self.card_look, |own| own.card_look));
             }
             for (key, saved) in &mut self.theme_layouts {
                 let built_in = ThemeSource::ALL.into_iter().find(|source| key_of(*source, None) == *key).and_then(ThemeLayout::built_in);
-                saved.update_look = of(built_in.map_or(saved.card_look, |own| own.card_look));
+                (saved.update_look, saved.update_light) = of(built_in.map_or(saved.card_look, |own| own.card_look));
             }
             self.update_look_by_theme = true;
         }
@@ -300,7 +304,7 @@ impl Settings {
         let kept = chosen_before.then(|| {
             // Card style and solid Update buttons did not exist then, so they are the theme's own.
             let own = self.built_in_theme_layout().unwrap_or_default();
-            (self.card_look, self.update_look) = (own.card_look, own.update_look);
+            (self.card_look, self.update_look, self.update_light) = (own.card_look, own.update_look, own.update_light);
             let kept = self.layout_key(true);
             // With no layout saved for that theme yet, the values were one choice for the whole
             // launcher (0.21.0 had no theme choice), so the theme that shows in its place has
@@ -309,7 +313,8 @@ impl Settings {
             if kept != key && !self.theme_layouts.contains_key(&kept) {
                 let shown = self.theme_source.shown_for(self.own_theme.is_some(), follows_suite);
                 let own = ThemeLayout::built_in(shown).unwrap_or_default();
-                let layout = ThemeLayout { card_look: own.card_look, update_look: own.update_look, ..ThemeLayout::of(self) };
+                let layout =
+                    ThemeLayout { card_look: own.card_look, update_look: own.update_look, update_light: own.update_light, ..ThemeLayout::of(self) };
                 self.theme_layouts.entry(key.clone()).or_insert(layout);
             }
             self.theme_layouts.insert(kept.clone(), ThemeLayout::of(self));

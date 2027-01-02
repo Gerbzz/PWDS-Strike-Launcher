@@ -227,7 +227,7 @@ impl LauncherUi {
             if !style.minimal {
                 ui.scope(|ui| {
                     ui.spacing_mut().item_spacing.y = 6.0;
-                    crate::card_parts::description(ui, app, if classic { t.muted } else { t.muted }, rows);
+                    crate::card_parts::description(ui, app, t.muted, rows);
                 });
             }
             let spare = top + shape_h - ui.cursor().top() - crate::density::control_h(ui);

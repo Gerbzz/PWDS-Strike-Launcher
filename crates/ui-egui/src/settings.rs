@@ -439,7 +439,7 @@ impl Default for Settings {
             card_minimal: false,
             card_look: crate::card_style::CardLook::Modern,
             update_look: crate::theme_layout::ThemeLayout::MODERN.update_look,
-            update_light: None,
+            update_light: crate::theme_layout::ThemeLayout::MODERN.update_light,
             logo: crate::brand::LogoStyle::AccentA,
             text_scale_pct: None,
             update_app_shortcuts: false,

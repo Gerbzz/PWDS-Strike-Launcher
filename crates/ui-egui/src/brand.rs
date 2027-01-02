@@ -44,11 +44,11 @@ impl LogoStyle {
 }
 
 /// PWDS brand colours calibrated to WCAG AA contrast in both dark and light header chrome.
-const BRAND_ORANGE_DARK: Color32 = Color32::from_rgb(0xff, 0x7a, 0x26);
+const BRAND_ORANGE_DARK: Color32 = Color32::from_rgb(0xf9, 0x73, 0x16);
 const BRAND_ORANGE_LIGHT: Color32 = Color32::from_rgb(0xc2, 0x41, 0x0c);
-const BRAND_TILE_BG: Color32 = Color32::from_rgb(0xc2, 0x41, 0x0c);
-const BRAND_BLACK: Color32 = Color32::from_rgb(0x17, 0x16, 0x14);
-const BRAND_WHITE: Color32 = Color32::from_rgb(0xf3, 0xf1, 0xed);
+const BRAND_TILE_BG: Color32 = Color32::from_rgb(0xf9, 0x73, 0x16);
+const BRAND_BLACK: Color32 = Color32::from_rgb(0x12, 0x12, 0x12);
+const BRAND_WHITE: Color32 = Color32::from_rgb(0xff, 0xff, 0xff);
 /// Native aspect ratio of `assets/branding/PWDS-logo-mask.png` (`300 x 129`).
 const MARK_ASPECT: f32 = 300.0 / 129.0;
 
@@ -88,7 +88,7 @@ pub(crate) fn paint(ui: &Ui, style: LogoStyle, compact: bool, rect: Rect, t: &To
         LogoStyle::AccentWordmark => (brand_orange, brand_orange, brand_orange),
         LogoStyle::Mark => (mono, mono, mono),
         LogoStyle::AccentMark => (brand_orange, brand_orange, brand_orange),
-        LogoStyle::Tile => (BRAND_WHITE, BRAND_WHITE, BRAND_WHITE),
+        LogoStyle::Tile => (Color32::BLACK, Color32::BLACK, Color32::BLACK),
     };
     if letters {
         let icon_h = (rect.height() * 0.78).clamp(11.0, 17.0);
